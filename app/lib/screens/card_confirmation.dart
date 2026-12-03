@@ -39,8 +39,8 @@ class CardConfirmationScreen extends StatelessWidget {
             const SizedBox(height: 14),
             const Text('Request submitted!', style: TextStyle(color: Colors.white, fontSize: 27, fontWeight: FontWeight.w800)),
             const SizedBox(height: 8),
-            const Text('Your card request is awaiting review.\nYour card is not yet approved or issued.',
-                textAlign: TextAlign.center, style: TextStyle(color: Color(0xFFF0CECE), fontWeight: FontWeight.w700, height: 1.35)),
+            const ParagraphText('Your card request is awaiting review.\nYour card is not yet approved or issued.',
+                style: TextStyle(color: Color(0xFFF0CECE), fontWeight: FontWeight.w700, height: 1.35)),
             const SizedBox(height: 20),
             WhiteCard(
               title: 'Request summary',
@@ -110,7 +110,7 @@ class _Step extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(title, style: const TextStyle(fontWeight: FontWeight.w800, color: C.ink, fontSize: 14.5)),
             const SizedBox(height: 3),
-            Text(body, style: const TextStyle(color: C.muted, fontSize: 12.5, height: 1.35)),
+            ParagraphText(body, style: const TextStyle(color: C.muted, fontSize: 12.5, height: 1.35)),
           ]),
         ),
       ]);

@@ -3,8 +3,7 @@ class AppConfig {
     'SUPABASE_URL',
     defaultValue: 'https://rndykhrrautjdpnszgcv.supabase.co',
   );
-  static const String supabasePublishableKey =
-      String.fromEnvironment(
+  static const String supabasePublishableKey = String.fromEnvironment(
     'SUPABASE_PUBLISHABLE_KEY',
     defaultValue: 'sb_publishable_IZmBKZkxuDihWIF9srFPFg_u8d485ne',
   );

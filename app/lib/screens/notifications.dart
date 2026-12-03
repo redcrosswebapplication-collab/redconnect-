@@ -178,7 +178,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                                                     shape: BoxShape.circle)),
                                         ]),
                                         const SizedBox(height: 2),
-                                        Text(n.body,
+                                        ParagraphText(n.body,
                                             style: const TextStyle(
                                                 fontSize: 14,
                                                 fontWeight: FontWeight.w600,

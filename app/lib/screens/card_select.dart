@@ -90,9 +90,8 @@ class _CardTabState extends State<CardTab> {
                     color: Colors.black)),
             const Padding(
               padding: EdgeInsets.fromLTRB(28, 4, 28, 10),
-              child: Text(
+              child: ParagraphText(
                   'Select a membership card and enjoy exclusive benefits.',
-                  textAlign: TextAlign.center,
                   style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w700,
@@ -217,7 +216,7 @@ class _CardPanel extends StatelessWidget {
                     color: Color(0xFF1B7A1B), size: 28),
                 const SizedBox(width: 12),
                 Expanded(
-                    child: Text(b,
+                    child: ParagraphText(b,
                         style: const TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w800,

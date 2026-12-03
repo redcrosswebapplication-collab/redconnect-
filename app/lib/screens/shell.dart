@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../core/models.dart';
@@ -73,53 +75,81 @@ class AppBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-          color: C.navGray,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(30))),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(8, 8, 8, 6),
-          child: Row(children: [
-            for (var i = 0; i < _items.length; i++)
-              Expanded(
-                child: Semantics(
-                  button: true,
-                  selected: i == index,
-                  label: _items[i].$2,
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(18),
-                    onTap: () => onTap(i),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: Column(mainAxisSize: MainAxisSize.min, children: [
-                        AnimatedContainer(
-                          duration: const Duration(milliseconds: 220),
-                          curve: Curves.easeOut,
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 18, vertical: 4),
-                          decoration: BoxDecoration(
-                              color:
-                                  i == index ? C.deepRed : Colors.transparent,
-                              borderRadius: BorderRadius.circular(16)),
-                          child: Icon(_items[i].$1,
-                              size: 26,
-                              color: i == index ? Colors.white : Colors.black),
+    const borderRadius = BorderRadius.vertical(top: Radius.circular(22));
+    const activeColor = Color(0xFFB32632);
+
+    return ClipRRect(
+      borderRadius: borderRadius,
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+        child: Container(
+          decoration: BoxDecoration(
+            color: C.opacity(Colors.white, .84),
+            border: Border(
+              top: BorderSide(color: C.opacity(activeColor, .18)),
+            ),
+          ),
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(6, 6, 6, 4),
+              child: Row(children: [
+                for (var i = 0; i < _items.length; i++)
+                  Expanded(
+                    child: Semantics(
+                      button: true,
+                      selected: i == index,
+                      label: _items[i].$2,
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(18),
+                        onTap: () => onTap(i),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 6),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              AnimatedContainer(
+                                duration: const Duration(milliseconds: 220),
+                                curve: Curves.easeOut,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 3,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: i == index
+                                      ? activeColor
+                                      : Colors.transparent,
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
+                                child: Icon(
+                                  _items[i].$1,
+                                  size: 22,
+                                  color: i == index
+                                      ? Colors.white
+                                      : const Color(0xFF6D6263),
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                _items[i].$2,
+                                style: TextStyle(
+                                  fontSize: 10.5,
+                                  height: 1.15,
+                                  fontWeight: FontWeight.w700,
+                                  color: i == index
+                                      ? activeColor
+                                      : const Color(0xFF6D6263),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                        const SizedBox(height: 2),
-                        Text(_items[i].$2,
-                            style: TextStyle(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w800,
-                                color:
-                                    i == index ? Colors.white : Colors.black)),
-                      ]),
+                      ),
                     ),
                   ),
-                ),
-              ),
-          ]),
+              ]),
+            ),
+          ),
         ),
       ),
     );
@@ -164,7 +194,7 @@ class AppDrawer extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 22),
             child: Row(children: [
-              _Avatar(user: user, size: 68),
+              _Avatar(user: user, size: 72),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
@@ -209,27 +239,31 @@ class AppDrawer extends StatelessWidget {
                       onTap: () => push(const MyRequestsScreen())),
                 ]),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(40, 8, 24, 28),
-            child: FilledButton.icon(
-              style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFFE0BCBC),
-                foregroundColor: const Color(0xFFCC3030),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 30, vertical: 14),
-                shape: const StadiumBorder(),
+          Align(
+            alignment: Alignment.centerRight,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 8, 20, 16),
+              child: FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  backgroundColor: const Color(0xFFE0BCBC),
+                  foregroundColor: const Color(0xFFCC3030),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 30, vertical: 14),
+                  shape: const StadiumBorder(),
+                ),
+                icon: const Icon(Icons.logout_rounded),
+                label: const Text('Logout',
+                    style:
+                        TextStyle(fontSize: 20, fontWeight: FontWeight.w500)),
+                onPressed: () async {
+                  final state = context.read<AppState>();
+                  final ok = await confirm(context,
+                      title: 'Log out?',
+                      message: 'You will need to log in again to use the app.',
+                      yes: 'Log out');
+                  if (ok) await state.logout();
+                },
               ),
-              icon: const Icon(Icons.logout_rounded),
-              label: const Text('Logout',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w500)),
-              onPressed: () async {
-                final state = context.read<AppState>();
-                final ok = await confirm(context,
-                    title: 'Log out?',
-                    message: 'You will need to log in again to use the app.',
-                    yes: 'Log out');
-                if (ok) await state.logout();
-              },
             ),
           ),
         ]),
@@ -285,16 +319,31 @@ class _Avatar extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         width: size,
         height: size,
-        alignment: Alignment.center,
+        padding: const EdgeInsets.all(2),
         decoration: BoxDecoration(
-            color: C.avatar,
-            shape: BoxShape.circle,
-            border: Border.all(color: Colors.black, width: 1.5)),
-        child: Text(user.initials,
-            style: TextStyle(
-                color: Colors.white,
-                fontSize: size * .36,
-                fontWeight: FontWeight.w800)),
+          shape: BoxShape.circle,
+          border: Border.all(color: const Color(0xFFE7A0A8), width: 2),
+        ),
+        child: ClipOval(
+          child: user.avatarUrl != null && user.avatarUrl!.isNotEmpty
+              ? Image.network(
+                  user.avatarUrl!,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => _defaultAvatar(),
+                )
+              : _defaultAvatar(),
+        ),
+      );
+
+  Widget _defaultAvatar() => ColoredBox(
+        color: const Color(0xFFE6B91E),
+        child: Center(
+          child: Icon(
+            Icons.person_rounded,
+            color: Colors.white,
+            size: size * .68,
+          ),
+        ),
       );
 }
 
@@ -304,5 +353,6 @@ class UserAvatar extends StatelessWidget {
   final double size;
   const UserAvatar({super.key, required this.user, this.size = 64});
   @override
-  Widget build(BuildContext context) => _Avatar(user: user, size: size);
+  Widget build(BuildContext context) =>
+      _Avatar(user: user, size: size < 64 ? 64 : size);
 }

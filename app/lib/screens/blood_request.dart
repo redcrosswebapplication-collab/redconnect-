@@ -91,7 +91,7 @@ class _BloodRequestTabState extends State<BloodRequestTab> with FormErrors {
               color: Color(0xFF2E7D32), size: 52),
           title: const Text('Request sent',
               style: TextStyle(fontWeight: FontWeight.w800)),
-          content: Text(
+          content: ParagraphText(
               'Your request for ${r.units} unit${r.units == 1 ? '' : 's'} of ${r.bloodGroup} blood is now open. Donors will be alerted through SMS Notifications.'),
           actions: [
             TextButton(
@@ -165,7 +165,7 @@ class _BloodRequestTabState extends State<BloodRequestTab> with FormErrors {
                 decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(20)),
-                child: const Text(
+                child: const ParagraphText(
                   'Please ensure that you enter only valid information. If the information is not authentic, it will be removed.',
                   style: TextStyle(
                       fontSize: 15.5, color: Color(0xFF504A4A), height: 1.3),
@@ -216,7 +216,7 @@ class _BloodRequestTabState extends State<BloodRequestTab> with FormErrors {
                         physics: const NeverScrollableScrollPhysics(),
                         mainAxisSpacing: 10,
                         crossAxisSpacing: 10,
-                        childAspectRatio: 1.2,
+                        childAspectRatio: 1.1,
                         children: [
                           for (final g in _groups)
                             _GroupChip(
@@ -271,26 +271,11 @@ class _BloodRequestTabState extends State<BloodRequestTab> with FormErrors {
                               fontWeight: FontWeight.w800,
                               color: Colors.black)),
                       const SizedBox(height: 8),
-                      Wrap(spacing: 8, children: [
-                        for (final u in const [
-                          ('emergency', 'Emergency'),
-                          ('urgent', 'Urgent'),
-                          ('scheduled', 'Scheduled')
-                        ])
-                          ChoiceChip(
-                            label: Text(u.$2,
-                                style: TextStyle(
-                                    fontWeight: FontWeight.w800,
-                                    color: _urgency == u.$1
-                                        ? Colors.white
-                                        : Colors.black)),
-                            selected: _urgency == u.$1,
-                            selectedColor: C.deepRed,
-                            checkmarkColor: Colors.white,
-                            backgroundColor: C.soft,
-                            onSelected: (_) => setState(() => _urgency = u.$1),
-                          ),
-                      ]),
+                      UrgencySelector(
+                        selected: _urgency,
+                        onSelected: (urgency) =>
+                            setState(() => _urgency = urgency),
+                      ),
                     ]),
               ),
               const SizedBox(height: 14),
@@ -340,6 +325,58 @@ class _BloodRequestTabState extends State<BloodRequestTab> with FormErrors {
       ),
     );
   }
+}
+
+class UrgencySelector extends StatelessWidget {
+  final String selected;
+  final ValueChanged<String> onSelected;
+
+  const UrgencySelector({
+    super.key,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  static const _options = [
+    ('emergency', 'Emergency'),
+    ('urgent', 'Urgent'),
+    ('scheduled', 'Scheduled'),
+  ];
+
+  @override
+  Widget build(BuildContext context) => Row(
+        children: [
+          for (final (index, option) in _options.indexed) ...[
+            if (index > 0) const SizedBox(width: 6),
+            Expanded(
+              child: ChoiceChip(
+                label: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    option.$2,
+                    maxLines: 1,
+                    softWrap: false,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                      color:
+                          selected == option.$1 ? Colors.white : Colors.black,
+                    ),
+                  ),
+                ),
+                labelPadding: const EdgeInsets.symmetric(horizontal: 2),
+                padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 2),
+                visualDensity: const VisualDensity(horizontal: -2),
+                selected: selected == option.$1,
+                selectedColor: C.deepRed,
+                checkmarkColor: Colors.white,
+                backgroundColor: C.soft,
+                onSelected: (_) => onSelected(option.$1),
+              ),
+            ),
+          ],
+        ],
+      );
 }
 
 class _GroupChip extends StatelessWidget {

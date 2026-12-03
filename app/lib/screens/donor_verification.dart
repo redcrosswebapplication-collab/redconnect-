@@ -178,7 +178,7 @@ class _DonorVerificationScreenState extends State<DonorVerificationScreen> with 
             width: double.infinity,
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
-            child: Text(
+            child: ParagraphText(
               rejected == null
                   ? 'Submit your Identity Documents to become a verified Donor'
                   : 'Your last submission was not approved${(rejected.note ?? '').isEmpty ? '' : ': ${rejected.note}'}. Please resubmit with clear photos.',
@@ -209,7 +209,7 @@ class _DonorVerificationScreenState extends State<DonorVerificationScreen> with 
               const Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Icon(Icons.lock_outline_rounded, size: 16, color: C.muted),
                 SizedBox(width: 6),
-                Expanded(child: Text('Your ID photos are stored securely and only used to verify you.', style: TextStyle(fontSize: 12, color: C.muted))),
+                Expanded(child: ParagraphText('Your ID photos are stored securely and only used to verify you.', style: TextStyle(fontSize: 12, color: C.muted))),
               ]),
             ]),
           ),
@@ -244,8 +244,8 @@ class _UploadTile extends StatelessWidget {
             ClipRRect(
               borderRadius: BorderRadius.circular(12),
               child: has
-                  ? Image.memory(bytes!, width: 64, height: 64, fit: BoxFit.cover)
-                  : Container(width: 64, height: 64, color: Colors.white, child: const Icon(Icons.photo_camera_outlined, color: C.deepRed, size: 32)),
+                  ? Image.memory(bytes!, width: 56, height: 56, fit: BoxFit.cover)
+                  : Container(width: 56, height: 56, color: Colors.white, child: const Icon(Icons.photo_camera_outlined, color: C.deepRed, size: 28)),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -279,18 +279,17 @@ class _StatusView extends StatelessWidget {
         child: WhiteCard(
           padding: const EdgeInsets.fromLTRB(24, 30, 24, 26),
           child: Column(children: [
-            Icon(approved ? Icons.verified_rounded : Icons.hourglass_top_rounded, size: 70, color: approved ? const Color(0xFF2E7D32) : const Color(0xFFB7791F)),
+            Icon(approved ? Icons.verified_rounded : Icons.hourglass_top_rounded, size: 56, color: approved ? const Color(0xFF2E7D32) : const Color(0xFFB7791F)),
             const SizedBox(height: 14),
-            Text(approved ? "You're a verified donor" : (justSubmitted ? 'Verification submitted' : 'Verification under review'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: C.ink)),
+            Text(approved ? "You're a verified donor" : (justSubmitted ? 'Verification submitted' : 'Verification under review'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: C.ink)),
             const SizedBox(height: 8),
-            Text(
+            ParagraphText(
               approved
                   ? 'Thank you for stepping up. Watch your notifications for blood requests that match you.'
                   : "We're checking your documents. You'll get a notification as soon as a decision is made.",
-              textAlign: TextAlign.center,
               style: const TextStyle(color: C.muted, height: 1.4),
             ),
-            if ((v.note ?? '').isNotEmpty) ...[const SizedBox(height: 10), Text('Note: ${v.note}', style: const TextStyle(color: C.ink, fontWeight: FontWeight.w600))],
+            if ((v.note ?? '').isNotEmpty) ...[const SizedBox(height: 10), ParagraphText('Note: ${v.note}', style: const TextStyle(color: C.ink, fontWeight: FontWeight.w600))],
             const SizedBox(height: 18),
             StatusChip(v.status),
             const SizedBox(height: 22),

@@ -4,8 +4,10 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'config.dart';
 import 'models.dart';
 
 class ApiException implements Exception {
@@ -15,6 +17,51 @@ class ApiException implements Exception {
   ApiException(this.message, {this.status, this.fields = const {}});
   @override
   String toString() => message;
+}
+
+String authErrorMessage(String message, {String? code}) {
+  final normalized = message.toLowerCase();
+  switch (code) {
+    case 'invalid_credentials':
+      return 'Invalid email or password.';
+    case 'email_not_confirmed':
+      return 'This email has not been confirmed. Check your inbox or ask the project admin to disable email confirmation.';
+    case 'email_exists':
+      return 'An account with this email already exists. Try logging in or use Forgot password.';
+    case 'over_email_send_rate_limit':
+      return 'Supabase temporarily limited signup emails. Wait before trying again, or configure custom SMTP in Supabase.';
+    case 'weak_password':
+      return 'Choose a stronger password with at least 8 characters, including letters and a number.';
+    case 'validation_failed':
+      if (normalized.contains('unsupported provider') &&
+          normalized.contains('not enabled')) {
+        return 'Google sign-in is not enabled for this Supabase project. Enable Google under Authentication → Sign In / Providers, then try again.';
+      }
+  }
+  if (normalized.contains('email rate limit') ||
+      normalized.contains('over_email_send_rate_limit')) {
+    return 'Supabase temporarily limited signup emails. Wait before trying again, or configure custom SMTP in Supabase.';
+  }
+  if (normalized.contains('clientexception') ||
+      normalized.contains('socketexception') ||
+      normalized.contains('failed host lookup') ||
+      normalized.contains('xmlhttprequest error') ||
+      normalized.contains('failed to fetch') ||
+      normalized.contains('network is unreachable') ||
+      normalized.contains('connection refused') ||
+      normalized.contains('connection reset') ||
+      normalized.contains('handshakeexception')) {
+    return 'Could not connect to RedCross Connect+. Check your internet connection and try again.';
+  }
+  return message;
+}
+
+bool? oauthProviderEnabled(Object? settings, String provider) {
+  if (settings is! Map<String, dynamic>) return null;
+  final external = settings['external'];
+  if (external is! Map<String, dynamic>) return null;
+  final enabled = external[provider];
+  return enabled is bool ? enabled : null;
 }
 
 class AuthResult {
@@ -33,7 +80,14 @@ class ApiClient {
     } on ApiException {
       rethrow;
     } on AuthException catch (e) {
-      throw ApiException(e.message, status: int.tryParse(e.statusCode ?? ''));
+      throw ApiException(
+        authErrorMessage(e.message, code: e.code),
+        status: int.tryParse(e.statusCode ?? ''),
+      );
+    } on http.ClientException {
+      throw ApiException(
+        'Could not connect to RedCross Connect+. Check your internet connection and try again.',
+      );
     } on PlatformException catch (e) {
       throw ApiException(e.message ?? e.code);
     } on PostgrestException catch (e) {
@@ -71,16 +125,21 @@ class ApiClient {
   Future<int> _unreadCount() async =>
       ((await _client.rpc('get_unread_notification_count')) as num).toInt();
 
-  Map<String, dynamic> _userJson(Map<String, dynamic> row, int unreadCount) => {
+  Map<String, dynamic> _userJson(Map<String, dynamic> row, int unreadCount) {
+    final metadata = _authUser?.userMetadata;
+    final avatarUrl = metadata?['avatar_url'] ?? metadata?['picture'];
+    return {
         'id': row['id'],
         'fullName': row['full_name'],
         'email': row['email'],
         'phone': row['phone'],
+        'avatarUrl': avatarUrl is String ? avatarUrl : null,
         'role': row['role'],
         'isDonor': row['is_donor'],
         'verificationStatus': row['verification_status'] ?? 'none',
         'unreadCount': unreadCount,
       };
+  }
 
   Future<AuthResult> _authResult(AuthResponse response) async {
     final session = response.session;
@@ -120,13 +179,61 @@ class ApiClient {
         final result = await _authResult(response);
         if (result.user == null) {
           throw ApiException(
-            'Email confirmation is enabled in Supabase. Disable email confirmations in the Supabase Auth settings, then try again.',
+            'Supabase created the account but did not sign it in. If email confirmation is enabled, disable it under Authentication → Sign In / Providers → Email, then check Authentication → Users before retrying.',
           );
         }
         return result;
       });
 
+  Future<bool> _googleProviderEnabled() async {
+    late final http.Response response;
+    try {
+      response = await http.get(
+        Uri.parse('${AppConfig.supabaseUrl}/auth/v1/settings'),
+        headers: {'apikey': AppConfig.supabasePublishableKey},
+      ).timeout(const Duration(seconds: 10));
+    } on http.ClientException {
+      throw ApiException(
+        'Could not check Google sign-in settings. Check your connection and try again.',
+      );
+    } on TimeoutException {
+      throw ApiException(
+        'Checking Google sign-in settings timed out. Please try again.',
+      );
+    }
+
+    if (response.statusCode != 200) {
+      throw ApiException(
+        'Could not verify Google sign-in settings for this Supabase project. Check your connection and try again.',
+        status: response.statusCode,
+      );
+    }
+
+    late final Object? settings;
+    try {
+      settings = jsonDecode(response.body);
+    } on FormatException {
+      throw ApiException(
+        'Supabase returned invalid Google sign-in settings. Please try again later.',
+      );
+    }
+
+    final enabled = oauthProviderEnabled(settings, 'google');
+    if (enabled == null) {
+      throw ApiException(
+        'Could not verify Google sign-in settings for this Supabase project. Try again later.',
+      );
+    }
+    return enabled;
+  }
+
   Future<void> loginWithGoogle() => _run(() async {
+        if (!await _googleProviderEnabled()) {
+          throw ApiException(
+            'Google sign-in is disabled for this app. The project admin must enable Google in Supabase Authentication → Sign In / Providers and add Google OAuth credentials.',
+          );
+        }
+
         final launched = await _client.auth.signInWithOAuth(
           OAuthProvider.google,
           redirectTo: kIsWeb ? null : 'io.supabase.flutter://login-callback/',

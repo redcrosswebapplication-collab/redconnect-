@@ -95,7 +95,7 @@ class _CardFormScreenState extends State<CardFormScreen> with FormErrors {
       body: SafeArea(
         child: SingleChildScrollView(
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          padding: const EdgeInsets.fromLTRB(24, 22, 24, 24),
+          padding: const EdgeInsets.fromLTRB(18, 16, 18, 20),
           child: Form(
             key: _form,
             child: Column(
@@ -107,23 +107,23 @@ class _CardFormScreenState extends State<CardFormScreen> with FormErrors {
                           fontSize: 17,
                           fontWeight: FontWeight.w800,
                           color: Colors.black)),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
                   Container(
-                    padding: const EdgeInsets.all(18),
+                    padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(26),
+                        borderRadius: BorderRadius.circular(22),
                         border: Border.all(color: Colors.black)),
                     child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Text('Member details',
                               style: TextStyle(
-                                  fontSize: 22,
+                                  fontSize: 19,
                                   fontWeight: FontWeight.w800,
                                   color: C.ink)),
-                          const Text('Use your name as it appears on your ID.',
+                          const ParagraphText('Use your name as it appears on your ID.',
                               style: TextStyle(fontSize: 12.5, color: C.muted)),
-                          const SizedBox(height: 14),
+                          const SizedBox(height: 10),
                           const FieldLabel('Full name'),
                           AppTextField(
                             hint: 'Enter your full name',
@@ -135,7 +135,7 @@ class _CardFormScreenState extends State<CardFormScreen> with FormErrors {
                             serverError: srv['fullName'],
                             onChanged: (_) => clearErr('fullName'),
                           ),
-                          const SizedBox(height: 12),
+                          const SizedBox(height: 10),
                           Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [

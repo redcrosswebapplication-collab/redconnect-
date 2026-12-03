@@ -27,6 +27,31 @@ class C {
   static const rose = Color(0xFFA45B53);
   static const formCard = Color(0xFF9B4646);
   static const avatar = Color(0xFF5B2C6F);
+
+  // Auth screens: cream card on the red gradient.
+  static const authRed = Color(0xFFA01418); // CTA + icon chip
+  static const authHint = Color(0xFF8C8892); // prefix icons + eye toggle
+  static const authPlaceholder = Color(0xFF6E6975); // field placeholder
+  static const authLink = Color(0xFF8E1B12); // inline "Forgot password?"
+
+  // Frosted surface that sits on the gradient and lets it show through.
+  static const authGlassEdge = Color(0x66FFFFFF);
+  static const authGlassHighlight = Color(0xB3FFFFFF);
+  static const authGlass = Color(0x94FFFFFF);
+
+  // Scrim laid over the chapter photo so the brand palette and text contrast hold.
+  static const authScrimTop = Color(0xB88C2F28); // darker over the bright sky
+  static const authScrimMid = Color(0x997E2420); // lighter over the facade
+  static const authScrimBottom = Color(0xCC681F1D);
+
+  // Welcome screen treatment: a saturated red cap that transitions into a
+  // warm, translucent wash so the chapter building remains recognizable.
+  static const welcomeScrimTop = Color(0xFFED0909);
+  static const welcomeScrimMid = Color(0xAAA63A32);
+  static const welcomeScrimBottom = Color(0x8E8E605A);
+
+  // Welcome screen action.
+  static const welcomeActionRed = Color(0xFFFF1010);
 }
 
 /// Chunky headline face used by "SAVE LIVES" / "BOOK YOUR APPOINTMENT NOW!".
@@ -48,7 +73,7 @@ ThemeData buildTheme() {
       scrolledUnderElevation: 0,
       centerTitle: true,
       titleTextStyle: GoogleFonts.inter(
-          fontSize: 18,
+          fontSize: 17,
           fontWeight: FontWeight.w800,
           color: Colors.white,
           letterSpacing: .3),

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'api.dart';
 import 'models.dart';
+import 'privacy_policy.dart';
 
 final navigatorKey = GlobalKey<NavigatorState>();
 
@@ -16,6 +17,14 @@ class AppState extends ChangeNotifier {
   bool booting = true;
   String? bootError; // set when a saved session could not be verified (offline)
   int tab = 0;
+  bool privacyPolicyAccepted = false;
+  String? privacyPolicyAcceptedAt;
+  String? privacyPolicyVersion;
+
+  bool get hasAcceptedCurrentPrivacyPolicy =>
+      privacyPolicyAccepted &&
+      privacyPolicyAcceptedAt != null &&
+      privacyPolicyVersion == PrivacyPolicyAcceptance.version;
 
   AppState() {
     _authSubscription =
@@ -46,6 +55,10 @@ class AppState extends ChangeNotifier {
     booting = true;
     bootError = null;
     notifyListeners();
+    final acceptance = await PrivacyPolicyAcceptance.load();
+    privacyPolicyAccepted = acceptance.accepted;
+    privacyPolicyAcceptedAt = acceptance.acceptedAt;
+    privacyPolicyVersion = acceptance.version;
     if (Supabase.instance.client.auth.currentSession != null) {
       try {
         user = await api.me();
@@ -61,6 +74,13 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> acceptPrivacyPolicy() async {
+    privacyPolicyAcceptedAt = await PrivacyPolicyAcceptance.accept();
+    privacyPolicyAccepted = true;
+    privacyPolicyVersion = PrivacyPolicyAcceptance.version;
+    notifyListeners();
+  }
+
   Future<void> _start(AuthResult r) async {
     if (r.user == null) return;
     user = r.user;
@@ -68,8 +88,11 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> login(String identifier, String password) async =>
-      _start(await api.login(identifier, password));
+  Future<void> login(String identifier, String password) async {
+    _waitingForOAuth = false;
+    await _start(await api.login(identifier, password));
+  }
+
   Future<void> loginWithGoogle() async {
     _waitingForOAuth = true;
     try {
@@ -80,8 +103,15 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  Future<void> signup(String name, String email, String password) async =>
-      _start(await api.signup(name, email, password));
+  Future<void> signup(String name, String email, String password) async {
+    if (!hasAcceptedCurrentPrivacyPolicy) {
+      throw ApiException(
+        'Please accept the current Privacy Policy before creating an account.',
+      );
+    }
+    _waitingForOAuth = false;
+    await _start(await api.signup(name, email, password));
+  }
 
   Future<void> logout() async {
     await api.logout();

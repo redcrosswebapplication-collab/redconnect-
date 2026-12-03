@@ -5,6 +5,7 @@ class AppUser {
   final String fullName;
   final String email;
   final String? phone;
+  final String? avatarUrl;
   final bool isDonor;
   final String verificationStatus; // none | pending | approved | rejected
   final int unreadCount;
@@ -14,6 +15,7 @@ class AppUser {
     required this.fullName,
     required this.email,
     this.phone,
+    this.avatarUrl,
     this.isDonor = false,
     this.verificationStatus = 'none',
     this.unreadCount = 0,
@@ -24,6 +26,7 @@ class AppUser {
         fullName: j['fullName'] as String,
         email: j['email'] as String,
         phone: j['phone'] as String?,
+        avatarUrl: j['avatarUrl'] as String?,
         isDonor: j['isDonor'] as bool? ?? false,
         verificationStatus: j['verificationStatus'] as String? ?? 'none',
         unreadCount: (j['unreadCount'] as num?)?.toInt() ?? 0,
@@ -31,6 +34,7 @@ class AppUser {
 
   AppUser withUnread(int n) => AppUser(
         id: id, fullName: fullName, email: email, phone: phone,
+        avatarUrl: avatarUrl,
         isDonor: isDonor, verificationStatus: verificationStatus, unreadCount: n,
       );
 

@@ -1,0 +1,39 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Flutter: Start Mobile Preview web server",
+			"type": "process",
+			"command": "flutter",
+			"args": [
+				"run",
+				"-d",
+				"web-server",
+				"--web-hostname",
+				"127.0.0.1",
+				"--web-port",
+				"7357",
+				"--dart-define=ENABLE_WEB_PREVIEW=true"
+			],
+			"options": {
+				"cwd": "${workspaceFolder}\\app"
+			},
+			"problemMatcher": [],
+			"presentation": {
+				"panel": "dedicated",
+				"reveal": "always"
+			}
+		},
+		{
+			"label": "Build red glass APK",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/c",
+				"cd /d C:\\Users\\Admin\\Documents\\redcross_connect\\app && flutter build apk --release && copy /Y C:\\Users\\Admin\\Documents\\redcross_connect\\app\\build\\app\\outputs\\flutter-apk\\app-release.apk %USERPROFILE%\\Downloads\\redcross_connect.apk"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		}
+	]
+}

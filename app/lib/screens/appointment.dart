@@ -76,41 +76,40 @@ class _AppointmentTabState extends State<AppointmentTab> {
           children: [
             Center(
               child: Container(
-                width: 150,
-                height: 150,
+                width: 116,
+                height: 116,
                 decoration: BoxDecoration(
                     color: const Color(0xFFD0EAF5),
                     shape: BoxShape.circle,
                     border:
-                        Border.all(color: const Color(0xFFD25353), width: 7)),
+                        Border.all(color: const Color(0xFFD25353), width: 5)),
                 child: const Icon(Icons.calendar_month_rounded,
-                    size: 78, color: Color(0xFFB01212)),
+                    size: 60, color: Color(0xFFB01212)),
               ),
             ),
-            const SizedBox(height: 22),
+            const SizedBox(height: 16),
             const FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text('Book Appointment Easily',
                     style: TextStyle(
-                        fontSize: 27,
+                        fontSize: 24,
                         fontWeight: FontWeight.w800,
                         color: Colors.black))),
             const SizedBox(height: 10),
-            const Text(
+            const ParagraphText(
                 'Check availability and book your appointment in seconds, no calls needed.',
-                textAlign: TextAlign.center,
                 style: TextStyle(
                     fontSize: 15.5,
                     fontWeight: FontWeight.w700,
                     color: Color(0xFF777070),
                     height: 1.35)),
-            const SizedBox(height: 24),
+            const SizedBox(height: 18),
             PrimaryButton(
                 label: 'Get Started',
                 onPressed: _book,
                 color: C.deepRed,
-                height: 62),
-            const SizedBox(height: 30),
+                height: 54),
+            const SizedBox(height: 22),
             Row(children: [
               const Expanded(
                   child: Text('Your appointments',
@@ -159,7 +158,7 @@ class _AppointmentTabState extends State<AppointmentTab> {
                 if (upcoming.isEmpty) {
                   return const Padding(
                       padding: EdgeInsets.symmetric(vertical: 14),
-                      child: Text('No upcoming appointments yet.',
+                      child: ParagraphText('No upcoming appointments yet.',
                           style: TextStyle(
                               color: C.muted, fontWeight: FontWeight.w600)));
                 }
@@ -288,9 +287,9 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
                     fontWeight: FontWeight.w800,
                     color: C.deepRed)),
             const SizedBox(height: 10),
-            const Text(
+            const ParagraphText(
                 "We'll confirm it shortly. You can track or cancel it from the Appointment tab.",
-                textAlign: TextAlign.center),
+                ),
           ]),
           actions: [
             FilledButton(
@@ -316,7 +315,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
 
   Widget _slotArea() {
     if (_date == null) {
-      return const Text('Choose a date to see available times.',
+      return const ParagraphText('Choose a date to see available times.',
           style: TextStyle(color: Colors.white70, fontWeight: FontWeight.w600));
     }
     if (_loadingSlots) {
@@ -327,7 +326,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
     if (_slotsError != null) {
       return Row(children: [
         Expanded(
-            child: Text(_slotsError!,
+            child: ParagraphText(_slotsError!,
                 style: const TextStyle(color: Colors.white))),
         TextButton(
             onPressed: _loadSlots,
@@ -338,40 +337,18 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
     }
     final slots = _slots ?? const <Slot>[];
     if (slots.isEmpty) {
-      return const Text('No slots left on this day. Please pick another date.',
+      return const ParagraphText('No slots left on this day. Please pick another date.',
           style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700));
     }
-    return Wrap(spacing: 8, runSpacing: 8, children: [
-      for (final s in slots)
-        ChoiceChip(
-          selected: _time == s.time,
-          onSelected: s.remaining == 0
-              ? null
-              : (_) => setState(() {
-                    _time = s.time;
-                    _timeErr = false;
-                    srv.remove('time');
-                  }),
-          showCheckmark: false,
-          selectedColor: Colors.white,
-          backgroundColor: C.opacity(Colors.white, .16),
-          disabledColor: C.opacity(Colors.black, .18),
-          side: const BorderSide(color: Colors.black),
-          label: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text(fmtTime(s.time),
-                style: TextStyle(
-                    fontWeight: FontWeight.w800,
-                    color: _time == s.time
-                        ? C.deepRed
-                        : (s.remaining == 0 ? Colors.white38 : Colors.white))),
-            Text(s.remaining == 0 ? 'Full' : '${s.remaining} left',
-                style: TextStyle(
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w700,
-                    color: _time == s.time ? C.muted : Colors.white70)),
-          ]),
-        ),
-    ]);
+    return PreferredTimeGrid(
+      slots: slots,
+      selectedTime: _time,
+      onSelected: (time) => setState(() {
+        _time = time;
+        _timeErr = false;
+        srv.remove('time');
+      }),
+    );
   }
 
   @override
@@ -381,18 +358,19 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
       body: SafeArea(
         child: SingleChildScrollView(
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+          padding: EdgeInsets.fromLTRB(
+              14, 4, 14, MediaQuery.viewInsetsOf(context).bottom + 24),
           child: Form(
             key: _form,
             child: Column(children: [
               Align(
                   alignment: Alignment.centerLeft,
                   child: const RoundBack(color: C.maroon)),
-              const AppLogo(size: 96),
-              const SizedBox(height: 10),
+              const AppLogo(size: 72),
+              const SizedBox(height: 6),
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.fromLTRB(18, 22, 18, 22),
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
                 decoration: BoxDecoration(
                     color: C.formCard, borderRadius: BorderRadius.circular(28)),
                 child: Column(
@@ -406,7 +384,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
                               fontSize: 15,
                               fontWeight: FontWeight.w800,
                               height: 1.3)),
-                      const SizedBox(height: 18),
+                      const SizedBox(height: 14),
                       AppTextField(
                           hint: 'Full Name',
                           controller: _name,
@@ -416,7 +394,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
                           validator: V.minLen('Full name', 2),
                           serverError: srv['fullName'],
                           onChanged: (_) => clearErr('fullName')),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 10),
                       AppTextField(
                           hint: 'Phone Number',
                           controller: _phone,
@@ -426,7 +404,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
                           validator: V.phone(label: 'Phone number'),
                           serverError: srv['phone'],
                           onChanged: (_) => clearErr('phone')),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 10),
                       AppTextField(
                         hint: 'Preferred Date',
                         controller: _dateText,
@@ -438,7 +416,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
                         validator: (_) => _date == null ? 'Pick a date' : null,
                         serverError: srv['date'],
                       ),
-                      const SizedBox(height: 18),
+                      const SizedBox(height: 14),
                       const Text('Preferred Time',
                           style: TextStyle(
                               color: Colors.white,
@@ -453,7 +431,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
                                 style: const TextStyle(
                                     color: Color(0xFFFFD6D1),
                                     fontWeight: FontWeight.w700))),
-                      const SizedBox(height: 22),
+                      const SizedBox(height: 16),
                       const Text(
                           'By clicking Book Appointment, you agree to our policy terms and conditions.',
                           textAlign: TextAlign.center,
@@ -467,7 +445,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
                           onPressed: _submit,
                           loading: _busy,
                           color: const Color(0xFFCE2E2E),
-                          height: 54),
+                          height: 52),
                     ]),
               ),
             ]),
@@ -476,4 +454,111 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
       ),
     );
   }
+}
+
+class PreferredTimeGrid extends StatelessWidget {
+  final List<Slot> slots;
+  final String? selectedTime;
+  final ValueChanged<String> onSelected;
+
+  const PreferredTimeGrid({
+    super.key,
+    required this.slots,
+    required this.selectedTime,
+    required this.onSelected,
+  });
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, constraints) {
+          final columns = constraints.maxWidth < 360 ? 2 : 3;
+          return GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: slots.length,
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: columns,
+              mainAxisSpacing: 8,
+              crossAxisSpacing: 8,
+              mainAxisExtent: 62,
+            ),
+            itemBuilder: (context, index) {
+              final slot = slots[index];
+              final selected = selectedTime == slot.time;
+              final available = slot.remaining > 0;
+              final foreground = selected
+                  ? C.deepRed
+                  : (available ? Colors.white : Colors.white38);
+
+              return Semantics(
+                button: true,
+                enabled: available,
+                selected: selected,
+                label:
+                    '${fmtTime(slot.time)}, ${available ? '${slot.remaining} left' : 'Full'}',
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: available ? () => onSelected(slot.time) : null,
+                    borderRadius: BorderRadius.circular(14),
+                    child: Ink(
+                      decoration: BoxDecoration(
+                        color: selected
+                            ? Colors.white
+                            : (available
+                                ? C.opacity(Colors.white, .16)
+                                : C.opacity(Colors.black, .18)),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: Colors.black),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Flexible(
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    fmtTime(slot.time),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w800,
+                                      color: foreground,
+                                    ),
+                                  ),
+                                  Text(
+                                    available
+                                        ? '${slot.remaining} left'
+                                        : 'Full',
+                                    maxLines: 1,
+                                    style: TextStyle(
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: selected ? C.muted : foreground,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            if (selected) ...[
+                              const SizedBox(width: 3),
+                              const Icon(Icons.check_circle_rounded,
+                                  size: 15, color: C.deepRed),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
+          );
+        },
+      );
 }

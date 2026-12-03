@@ -1,3 +1,4 @@
+import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../core/api.dart';
@@ -11,7 +12,12 @@ void toast(BuildContext context, String message, {bool error = false}) {
   final m = ScaffoldMessenger.of(context);
   m.hideCurrentSnackBar();
   m.showSnackBar(SnackBar(
-    content: Text(message, style: const TextStyle(fontWeight: FontWeight.w600)),
+    content: Text(
+      message,
+      maxLines: 3,
+      overflow: TextOverflow.ellipsis,
+      style: const TextStyle(fontWeight: FontWeight.w600),
+    ),
     backgroundColor: error ? const Color(0xFFB3261E) : const Color(0xFF2B2B2B),
     duration: Duration(seconds: error ? 4 : 3),
   ));
@@ -26,7 +32,7 @@ Future<bool> confirm(BuildContext context,
     context: context,
     builder: (c) => AlertDialog(
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
-      content: Text(message),
+      content: ParagraphText(message),
       actions: [
         TextButton(onPressed: () => Navigator.pop(c, false), child: Text(no)),
         FilledButton(
@@ -182,12 +188,12 @@ class AppTextField extends StatelessWidget {
         border = const BorderSide(color: Colors.black, width: 1);
         break;
       case FieldStyle.auth:
-        fill = Colors.white;
-        hintColor = const Color(0xFF96919A);
+        fill = const Color(0xC7FFFFFF); // translucent, sits on the glass panel
+        hintColor = C.authPlaceholder;
         textColor = C.ink;
-        errorColor = const Color(0xFFB3261E);
+        errorColor = const Color(0xFF8E1B12);
         radius = 12;
-        border = const BorderSide(color: Color(0xFFE1DED8));
+        border = BorderSide(color: C.opacity(Colors.white, .78));
         break;
     }
     OutlineInputBorder ob(BorderSide s) => OutlineInputBorder(
@@ -210,23 +216,31 @@ class AppTextField extends StatelessWidget {
       validator: validator,
       onChanged: onChanged,
       style: TextStyle(
-          color: textColor, fontWeight: FontWeight.w700, fontSize: 15),
+          color: textColor,
+          fontWeight:
+              style == FieldStyle.auth ? FontWeight.w500 : FontWeight.w700,
+          fontSize: 14.5),
       cursorColor: textColor,
       decoration: InputDecoration(
         hintText: hint,
         counterText: '',
-        hintStyle: TextStyle(color: hintColor, fontWeight: FontWeight.w700),
+        hintStyle: TextStyle(
+            color: hintColor,
+            fontWeight:
+                style == FieldStyle.auth ? FontWeight.w400 : FontWeight.w700),
         prefixIcon: icon == null
             ? null
             : Icon(icon,
                 color: style == FieldStyle.pill ? Colors.black : hintColor,
-                size: 22),
+                size: 20),
         suffixIcon: suffix,
         filled: true,
         fillColor: fill,
         contentPadding: EdgeInsets.symmetric(
             horizontal: style == FieldStyle.auth ? 16 : 20,
-            vertical: style == FieldStyle.pill ? 18 : 16),
+            vertical: style == FieldStyle.auth
+                ? 13
+                : (style == FieldStyle.pill ? 14 : 13)),
         errorStyle: TextStyle(color: errorColor, fontWeight: FontWeight.w600),
         errorMaxLines: 2,
         border: ob(border),
@@ -251,15 +265,18 @@ class AppTextField extends StatelessWidget {
 class FieldLabel extends StatelessWidget {
   final String text;
   final String? hint;
-  const FieldLabel(this.text, {super.key, this.hint});
+  final double size;
+  final FontWeight weight;
+  const FieldLabel(this.text,
+      {super.key, this.hint, this.size = 13, this.weight = FontWeight.w800});
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(bottom: 6, top: 2),
         child: Text.rich(TextSpan(children: [
           TextSpan(
               text: text,
-              style: const TextStyle(
-                  fontWeight: FontWeight.w800, fontSize: 13.5, color: C.ink)),
+              style:
+                  TextStyle(fontWeight: weight, fontSize: size, color: C.ink)),
           if (hint != null)
             TextSpan(
                 text: '  $hint',
@@ -280,6 +297,7 @@ class PrimaryButton extends StatelessWidget {
   final IconData? trailing;
   final BorderSide border;
   final double height;
+  final TextStyle? textStyle;
 
   const PrimaryButton({
     super.key,
@@ -290,7 +308,8 @@ class PrimaryButton extends StatelessWidget {
     this.foreground = Colors.white,
     this.trailing,
     this.border = BorderSide.none,
-    this.height = 58,
+    this.height = 54,
+    this.textStyle,
   });
 
   @override
@@ -305,8 +324,11 @@ class PrimaryButton extends StatelessWidget {
             disabledBackgroundColor: C.opacity(color, .75),
             disabledForegroundColor: foreground,
             shape: StadiumBorder(side: border),
-            textStyle: const TextStyle(
-                fontSize: 18, fontWeight: FontWeight.w800, letterSpacing: .6),
+            textStyle: textStyle ??
+                const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: .6),
           ),
           child: AnimatedSwitcher(
             duration: const Duration(milliseconds: 180),
@@ -382,24 +404,74 @@ class WhiteCard extends StatelessWidget {
       {super.key,
       required this.child,
       this.title,
-      this.padding = const EdgeInsets.fromLTRB(18, 18, 18, 20)});
+      this.padding = const EdgeInsets.fromLTRB(16, 16, 16, 18)});
   @override
   Widget build(BuildContext context) => Container(
         width: double.infinity,
         padding: padding,
         decoration: BoxDecoration(
-            color: Colors.white, borderRadius: BorderRadius.circular(26)),
+            color: Colors.white, borderRadius: BorderRadius.circular(22)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           if (title != null) ...[
             Text(title!,
                 style: const TextStyle(
-                    fontSize: 19,
+                    fontSize: 17,
                     fontWeight: FontWeight.w800,
                     color: Colors.black)),
-            const SizedBox(height: 14),
+            const SizedBox(height: 10),
           ],
           child,
         ]),
+      );
+}
+
+/// Frosted panel that lets a branded gradient show through behind it.
+/// The shadow lives on an unclipped wrapper so the blur stays inside the radius.
+class GlassPanel extends StatelessWidget {
+  final Widget child;
+  final EdgeInsets padding;
+  final double radius;
+  final double blur;
+  const GlassPanel({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(22),
+    this.radius = 26,
+    this.blur = 18,
+  });
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: double.infinity,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(radius),
+          boxShadow: [
+            BoxShadow(
+              color: C.opacity(Colors.black, .16),
+              blurRadius: 26,
+              offset: const Offset(0, 12),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(radius),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+            child: Container(
+              padding: padding,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [C.authGlassHighlight, C.authGlass],
+                ),
+                borderRadius: BorderRadius.circular(radius),
+                border: Border.all(color: C.authGlassEdge),
+              ),
+              child: child,
+            ),
+          ),
+        ),
       );
 }
 
@@ -465,8 +537,7 @@ class ErrorRetry extends StatelessWidget {
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Icon(Icons.cloud_off_rounded, size: 46, color: C.opacity(fg, .7)),
           const SizedBox(height: 12),
-          Text(message,
-              textAlign: TextAlign.center,
+          ParagraphText(message,
               style: TextStyle(color: fg, fontWeight: FontWeight.w600)),
           const SizedBox(height: 16),
           FilledButton.icon(
@@ -503,11 +574,33 @@ class EmptyView extends StatelessWidget {
                 style: const TextStyle(
                     fontSize: 17, fontWeight: FontWeight.w800, color: C.ink)),
             const SizedBox(height: 6),
-            Text(message,
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: C.muted)),
+            ParagraphText(message, style: const TextStyle(color: C.muted)),
           ]),
         ),
+      );
+}
+
+class ParagraphText extends StatelessWidget {
+  final String text;
+  final TextStyle? style;
+  final int? maxLines;
+  final TextOverflow? overflow;
+
+  const ParagraphText(
+    this.text, {
+    super.key,
+    this.style,
+    this.maxLines,
+    this.overflow,
+  });
+
+  @override
+  Widget build(BuildContext context) => Text(
+        text,
+        textAlign: TextAlign.start,
+        style: style,
+        maxLines: maxLines,
+        overflow: overflow,
       );
 }
 

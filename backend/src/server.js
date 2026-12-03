@@ -59,12 +59,14 @@ const server = http.createServer(async (req, res) => {
 
     let user = null;
     if (matched.r.auth || matched.r.admin) {
-      const m = /^Bearer (.+)$/.exec(req.headers.authorization || '');
-      if (m) {
-        const { data: result, error } = await adminClient.auth.getUser(m[1]);
+      const authHeader = req.headers.authorization || '';
+      const authMatch = /^Bearer\s+(.+)$/i.exec(authHeader);
+      const token = authMatch ? authMatch[1] : '';
+      if (token) {
+        const { data: result, error } = await adminClient.auth.getUser(token);
         if (!error && result.user) {
           const profile = await profileForAuthId(result.user.id);
-          if (profile) user = { ...profile, authUserId: result.user.id, accessToken: m[1] };
+          if (profile) user = { ...profile, authUserId: result.user.id, accessToken: token };
         }
       }
       if (!user) throw new HttpError(401, 'Please log in again');

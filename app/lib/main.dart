@@ -28,6 +28,6 @@ class RedCrossApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         navigatorKey: navigatorKey,
         theme: buildTheme(),
-        home: const Gate(),
+        home: const DeviceAvailabilityGate(child: Gate()),
       );
 }

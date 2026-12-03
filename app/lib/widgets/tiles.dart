@@ -13,23 +13,43 @@ class _TileShell extends StatelessWidget {
   final String? note;
   final String? actionLabel;
   final VoidCallback? onAction;
-  const _TileShell({required this.leading, required this.title, required this.subtitle, required this.status, this.note, this.actionLabel, this.onAction});
+  const _TileShell(
+      {required this.leading,
+      required this.title,
+      required this.subtitle,
+      required this.status,
+      this.note,
+      this.actionLabel,
+      this.onAction});
 
   @override
   Widget build(BuildContext context) => Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: Colors.black87)),
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: Colors.black87)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             leading,
-            const SizedBox(width: 12),
+            const SizedBox(width: 10),
             Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Colors.black)),
-                const SizedBox(height: 2),
-                Text(subtitle, style: const TextStyle(fontSize: 12.5, color: C.muted, fontWeight: FontWeight.w600)),
-              ]),
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title,
+                        style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.black)),
+                    const SizedBox(height: 2),
+                    ParagraphText(subtitle,
+                        style: const TextStyle(
+                            fontSize: 12.5,
+                            color: C.muted,
+                            fontWeight: FontWeight.w600)),
+                  ]),
             ),
             const SizedBox(width: 8),
             StatusChip(status),
@@ -37,15 +57,19 @@ class _TileShell extends StatelessWidget {
           if (note != null && note!.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 10),
-              child: Text('Note: $note', style: const TextStyle(fontSize: 12.5, color: C.ink)),
+              child: ParagraphText('Note: $note',
+                  style: const TextStyle(fontSize: 12.5, color: C.ink)),
             ),
           if (actionLabel != null)
             Align(
               alignment: Alignment.centerRight,
               child: TextButton(
-                style: TextButton.styleFrom(foregroundColor: const Color(0xFFB3261E), visualDensity: VisualDensity.compact),
+                style: TextButton.styleFrom(
+                    foregroundColor: const Color(0xFFB3261E),
+                    visualDensity: VisualDensity.compact),
                 onPressed: onAction,
-                child: Text(actionLabel!, style: const TextStyle(fontWeight: FontWeight.w800)),
+                child: Text(actionLabel!,
+                    style: const TextStyle(fontWeight: FontWeight.w800)),
               ),
             ),
         ]),
@@ -53,10 +77,11 @@ class _TileShell extends StatelessWidget {
 }
 
 Widget _iconBox(IconData icon) => Container(
-      width: 46,
-      height: 46,
-      decoration: BoxDecoration(color: C.crimson, borderRadius: BorderRadius.circular(12)),
-      child: Icon(icon, color: Colors.white, size: 26),
+      width: 42,
+      height: 42,
+      decoration: BoxDecoration(
+          color: C.crimson, borderRadius: BorderRadius.circular(11)),
+      child: Icon(icon, color: Colors.white, size: 22),
     );
 
 class AppointmentTile extends StatelessWidget {
@@ -69,12 +94,22 @@ class AppointmentTile extends StatelessWidget {
     final d = parseDay(a.date);
     return _TileShell(
       leading: Container(
-        width: 46,
-        height: 46,
-        decoration: BoxDecoration(color: C.maroon, borderRadius: BorderRadius.circular(12)),
+        width: 42,
+        height: 42,
+        decoration: BoxDecoration(
+            color: C.maroon, borderRadius: BorderRadius.circular(12)),
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-          Text(DateFormat('MMM').format(d).toUpperCase(), style: const TextStyle(color: Colors.white70, fontSize: 10, fontWeight: FontWeight.w800)),
-          Text('${d.day}', style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800, height: 1)),
+          Text(DateFormat('MMM').format(d).toUpperCase(),
+              style: const TextStyle(
+                  color: Colors.white70,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w800)),
+          Text('${d.day}',
+              style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                  height: 1)),
         ]),
       ),
       title: fmtTime(a.time),
@@ -94,14 +129,20 @@ class BloodRequestTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _TileShell(
         leading: Container(
-          width: 46,
-          height: 46,
+          width: 42,
+          height: 42,
           alignment: Alignment.center,
-          decoration: const BoxDecoration(color: C.crimson, shape: BoxShape.circle),
-          child: Text(r.bloodGroup, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15)),
+          decoration:
+              const BoxDecoration(color: C.crimson, shape: BoxShape.circle),
+          child: Text(r.bloodGroup,
+              style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 15)),
         ),
         title: r.patientName,
-        subtitle: '${r.units} unit${r.units == 1 ? '' : 's'} · ${r.city} · ${timeAgo(r.createdAt)}',
+        subtitle:
+            '${r.units} unit${r.units == 1 ? '' : 's'} · ${r.city} · ${timeAgo(r.createdAt)}',
         status: r.status,
         actionLabel: r.status == 'open' ? 'Cancel request' : null,
         onAction: onCancel,
