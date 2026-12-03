@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../core/api.dart';
@@ -6,6 +8,7 @@ import '../core/session.dart';
 import '../core/theme.dart';
 import '../core/utils.dart';
 import '../widgets/common.dart';
+import 'donor_verification.dart';
 
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
@@ -39,15 +42,26 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   }
 
   Future<void> _open(AppNotification n) async {
-    if (n.read) return;
+    if (!n.read) {
+      setState(() =>
+          _items = [for (final x in _items!) x.id == n.id ? x.asRead() : x]);
+      unawaited(_markRead(n));
+    }
+    if (!mounted) return;
+    await Navigator.push<void>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const DonorVerificationScreen(),
+      ),
+    );
+  }
+
+  Future<void> _markRead(AppNotification n) async {
     final state = context.read<AppState>();
-    setState(() => _items = [
-          for (final x in _items!) x.id == n.id ? x.asRead() : x
-        ]); // optimistic
     try {
       state.setUnread(await state.api.markRead(n.id));
     } on ApiException {
-      _load(); // revert to the server's truth
+      if (mounted) _load();
     }
   }
 

@@ -12,9 +12,28 @@ import 'package:redcross_connect/screens/blood_request.dart';
 import 'package:redcross_connect/screens/gate.dart';
 import 'package:redcross_connect/screens/privacy_policy.dart';
 import 'package:redcross_connect/screens/shell.dart';
+import 'package:redcross_connect/widgets/common.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  testWidgets('loading view shows animated skeleton placeholders', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: Scaffold(body: LoadingView())),
+    );
+    await tester.pump(const Duration(milliseconds: 450));
+
+    expect(
+        find.byKey(const ValueKey('loading-skeleton-card-0')), findsOneWidget);
+    expect(
+        find.byKey(const ValueKey('loading-skeleton-card-1')), findsOneWidget);
+    expect(
+        find.byKey(const ValueKey('loading-skeleton-card-2')), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   test('updated donor card prices format in Philippine pesos', () {
     final safeCard = CardType.fromJson({
       'code': 'bronze',

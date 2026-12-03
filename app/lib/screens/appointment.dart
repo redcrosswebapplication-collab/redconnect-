@@ -133,7 +133,8 @@ class _AppointmentTabState extends State<AppointmentTab> {
               builder: (context, snap) {
                 if (snap.connectionState != ConnectionState.done) {
                   return const Padding(
-                      padding: EdgeInsets.all(24), child: LoadingView());
+                      padding: EdgeInsets.all(24),
+                      child: LoadingView(compact: true));
                 }
                 if (snap.hasError) {
                   final m = snap.error is ApiException

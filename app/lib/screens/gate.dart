@@ -143,30 +143,80 @@ class _Backdrop extends StatelessWidget {
   );
 }
 
-class _SplashLoading extends StatelessWidget {
+class _SplashLoading extends StatefulWidget {
   const _SplashLoading({super.key});
+
+  @override
+  State<_SplashLoading> createState() => _SplashLoadingState();
+}
+
+class _SplashLoadingState extends State<_SplashLoading>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _animation;
+
+  @override
+  void initState() {
+    super.initState();
+    _animation = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1100),
+    )..repeat(reverse: true);
+  }
+
+  @override
+  void dispose() {
+    _animation.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
-    body: _Backdrop(
-      child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: const [
-            BrandLockup(logoSize: 150, connectColor: Colors.white),
-            SizedBox(height: 32),
-            SizedBox(
-              width: 26,
-              height: 26,
-              child: CircularProgressIndicator(
-                strokeWidth: 3,
-                color: Colors.white,
-              ),
+        body: _Backdrop(
+          child: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AnimatedBuilder(
+                  animation: _animation,
+                  builder: (context, child) {
+                    final value = Curves.easeInOut.transform(_animation.value);
+                    return Opacity(
+                      opacity: .84 + value * .16,
+                      child: Transform.scale(
+                        scale: .96 + value * .04,
+                        child: child,
+                      ),
+                    );
+                  },
+                  child: const BrandLockup(
+                    logoSize: 150,
+                    connectColor: Colors.white,
+                  ),
+                ),
+                const SizedBox(height: 28),
+                const Text(
+                  'Getting things ready',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: .3,
+                  ),
+                ),
+                const SizedBox(height: 18),
+                const SizedBox(
+                  width: 26,
+                  height: 26,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 3,
+                    color: Colors.white,
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
-      ),
-    ),
-  );
+      );
 }
 
 class _OfflineRetry extends StatelessWidget {

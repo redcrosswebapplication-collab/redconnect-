@@ -511,12 +511,152 @@ class StatusChip extends StatelessWidget {
   }
 }
 
-class LoadingView extends StatelessWidget {
+class LoadingView extends StatefulWidget {
   final Color color;
-  const LoadingView({super.key, this.color = C.deepRed});
+  final bool compact;
+  const LoadingView({super.key, this.color = C.deepRed, this.compact = false});
+
   @override
-  Widget build(BuildContext context) =>
-      Center(child: CircularProgressIndicator(color: color));
+  State<LoadingView> createState() => _LoadingViewState();
+}
+
+class _LoadingViewState extends State<LoadingView>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _pulse;
+
+  @override
+  void initState() {
+    super.initState();
+    _pulse = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
+    )..repeat(reverse: true);
+  }
+
+  @override
+  void dispose() {
+    _pulse.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final onDarkSurface = widget.color.computeLuminance() > .65;
+    final base =
+        onDarkSurface ? C.opacity(widget.color, .16) : const Color(0xFFE9E6E6);
+    final highlight =
+        onDarkSurface ? C.opacity(widget.color, .32) : const Color(0xFFF7F5F5);
+    final surface = onDarkSurface ? C.opacity(Colors.white, .06) : Colors.white;
+    final border =
+        onDarkSurface ? C.opacity(Colors.white, .16) : const Color(0xFFF0EEEE);
+
+    return Center(
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: 20,
+          vertical: widget.compact ? 8 : 20,
+        ),
+        child: AnimatedBuilder(
+          animation: _pulse,
+          builder: (context, _) {
+            final tint = Color.lerp(base, highlight, _pulse.value)!;
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              children: List.generate(
+                widget.compact ? 1 : 3,
+                (index) => Padding(
+                  padding: EdgeInsets.only(
+                    bottom: index == (widget.compact ? 0 : 2) ? 0 : 10,
+                  ),
+                  child: _LoadingPlaceholder(
+                    key: ValueKey('loading-skeleton-card-$index'),
+                    tint: tint,
+                    surface: surface,
+                    border: border,
+                    compact: widget.compact,
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _LoadingPlaceholder extends StatelessWidget {
+  final Color tint;
+  final Color surface;
+  final Color border;
+  final bool compact;
+
+  const _LoadingPlaceholder({
+    super.key,
+    required this.tint,
+    required this.surface,
+    required this.border,
+    required this.compact,
+  });
+
+  @override
+  Widget build(BuildContext context) => Container(
+        height: compact ? 68 : 82,
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: border),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(color: tint, shape: BoxShape.circle),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 128,
+                    height: 12,
+                    decoration: BoxDecoration(
+                      color: tint,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Container(
+                    width: double.infinity,
+                    height: 9,
+                    decoration: BoxDecoration(
+                      color: tint,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                  if (!compact) ...[
+                    const SizedBox(height: 6),
+                    FractionallySizedBox(
+                      widthFactor: .62,
+                      child: Container(
+                        height: 9,
+                        decoration: BoxDecoration(
+                          color: tint,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
 }
 
 class ErrorRetry extends StatelessWidget {
