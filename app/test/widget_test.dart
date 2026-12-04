@@ -14,6 +14,7 @@ import 'package:redcross_connect/screens/gate.dart';
 import 'package:redcross_connect/screens/my_requests.dart';
 import 'package:redcross_connect/screens/privacy_policy.dart';
 import 'package:redcross_connect/screens/shell.dart';
+import 'package:redcross_connect/widgets/brand.dart';
 import 'package:redcross_connect/widgets/common.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -115,7 +116,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('SILVER'), findsOneWidget);
-    expect(find.text('PHILIPPINE'), findsOneWidget);
+    expect(find.byType(RedCrossSeal), findsOneWidget);
     expect(find.text('VALID THRU:'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -138,9 +139,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  test('packages the supplied Philippine Red Cross seal', () async {
+  test('packages the supplied Red Cross seal', () async {
     final image = await rootBundle.load(
-      'assets/images/philippine_red_cross_seal.png',
+      'assets/images/red_cross_seal.png',
     );
     expect(image.lengthInBytes, greaterThan(0));
   });
@@ -230,7 +231,7 @@ void main() {
     },
   );
 
-  testWidgets('profile avatar uses the gold silhouette or supplied photo', (
+  testWidgets('profile avatar uses the Red Cross seal or supplied photo', (
     tester,
   ) async {
     const user = AppUser(
@@ -243,18 +244,13 @@ void main() {
         home: Scaffold(body: UserAvatar(user: user, size: 56)),
       ),
     );
-    expect(find.byIcon(Icons.person_rounded), findsOneWidget);
-    final avatarBackground = find
-        .ancestor(
-          of: find.byIcon(Icons.person_rounded),
-          matching: find.byType(ColoredBox),
-        )
-        .first;
+    expect(find.byType(RedCrossSeal), findsOneWidget);
+    final sealImage = tester.widget<Image>(find.byType(Image).first);
+    expect(sealImage.image, isA<AssetImage>());
     expect(
-      tester.widget<ColoredBox>(avatarBackground).color,
-      const Color(0xFFE6B91E),
+      (sealImage.image as AssetImage).assetName,
+      'assets/images/red_cross_seal.png',
     );
-    expect(tester.getSize(find.byIcon(Icons.person_rounded)).width, 43.52);
 
     const photoUser = AppUser(
       id: 2,

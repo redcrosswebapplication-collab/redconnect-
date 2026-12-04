@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../core/api.dart';
 import '../core/session.dart';
 import '../core/theme.dart';
+import '../widgets/brand.dart';
 import '../widgets/common.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -89,7 +90,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             child: Row(
               children: [
-                const _RedCrossLogo(size: 64),
+                const RedCrossSeal(size: 64),
                 const SizedBox(width: 16),
                 Expanded(
                   child: Column(
@@ -287,26 +288,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
           focusedErrorBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(13),
             borderSide: const BorderSide(color: Color(0xFFB3261E), width: 1.4),
-          ),
-        ),
-      );
-}
-
-class _RedCrossLogo extends StatelessWidget {
-  final double size;
-  const _RedCrossLogo({required this.size});
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-        label: 'Red Cross logo',
-        image: true,
-        child: ClipOval(
-          child: Image.asset(
-            'assets/images/philippine_red_cross_seal.png',
-            width: size,
-            height: size,
-            fit: BoxFit.cover,
-            filterQuality: FilterQuality.high,
           ),
         ),
       );

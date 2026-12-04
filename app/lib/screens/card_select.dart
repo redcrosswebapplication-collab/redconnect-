@@ -5,6 +5,7 @@ import '../core/models.dart';
 import '../core/session.dart';
 import '../core/theme.dart';
 import '../core/utils.dart';
+import '../widgets/brand.dart';
 import '../widgets/common.dart';
 import 'card_form.dart';
 import 'my_requests.dart';
@@ -498,7 +499,7 @@ class CardArt extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(width: 8),
-                              const _PhilippineRedCrossSeal(size: 62),
+                              const RedCrossSeal(size: 62),
                             ],
                           ),
                         ),
@@ -545,73 +546,6 @@ class _CardDetailLine extends StatelessWidget {
             ),
           ),
         ],
-      );
-}
-
-class _PhilippineRedCrossSeal extends StatelessWidget {
-  final double size;
-  const _PhilippineRedCrossSeal({required this.size});
-
-  @override
-  Widget build(BuildContext context) => Container(
-        width: size,
-        height: size,
-        padding: const EdgeInsets.all(3),
-        decoration: const BoxDecoration(
-          shape: BoxShape.circle,
-          color: Color(0xFF132D5B),
-        ),
-        child: DecoratedBox(
-          decoration: const BoxDecoration(
-            shape: BoxShape.circle,
-            color: Colors.white,
-          ),
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              Container(
-                width: size * .21,
-                height: size * .62,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFD71920),
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              Container(
-                width: size * .62,
-                height: size * .21,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFD71920),
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              Positioned(
-                top: 2,
-                child: Text(
-                  'PHILIPPINE',
-                  style: TextStyle(
-                    color: const Color(0xFF132D5B),
-                    fontSize: size * .085,
-                    fontWeight: FontWeight.w900,
-                    height: 1,
-                  ),
-                ),
-              ),
-              Positioned(
-                bottom: 2,
-                child: Text(
-                  'RED CROSS',
-                  style: TextStyle(
-                    color: const Color(0xFF132D5B),
-                    fontSize: size * .085,
-                    fontWeight: FontWeight.w900,
-                    height: 1,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
       );
 }
 

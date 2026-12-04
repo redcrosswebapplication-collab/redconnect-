@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../core/theme.dart';
 
-
 class AppLogo extends StatelessWidget {
   final double size;
   const AppLogo({super.key, this.size = 120});
@@ -17,6 +16,24 @@ class AppLogo extends StatelessWidget {
       ));
 }
 
+class RedCrossSeal extends StatelessWidget {
+  final double size;
+  const RedCrossSeal({super.key, required this.size});
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        label: 'Red Cross seal',
+        image: true,
+        child: SizedBox.square(
+          dimension: size,
+          child: Image.asset(
+            'assets/images/red_cross_seal.png',
+            fit: BoxFit.contain,
+            filterQuality: FilterQuality.high,
+          ),
+        ),
+      );
+}
 
 class BrandLockup extends StatelessWidget {
   final double logoSize;
@@ -45,7 +62,6 @@ class BrandLockup extends StatelessWidget {
                 height: 1.1)),
       ]);
 }
-
 
 class OutlinedText extends StatelessWidget {
   final String text;

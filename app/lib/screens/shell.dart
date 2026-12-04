@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../core/models.dart';
 import '../core/session.dart';
 import '../core/theme.dart';
+import '../widgets/brand.dart';
 import '../widgets/common.dart';
 import 'appointment.dart';
 import 'blood_request.dart';
@@ -14,7 +15,6 @@ import 'donor_verification.dart';
 import 'my_requests.dart';
 import 'notifications.dart';
 import 'profile.dart';
-
 
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
@@ -68,7 +68,6 @@ class _MainShellState extends State<MainShell> {
     );
   }
 }
-
 
 class AppBottomNav extends StatelessWidget {
   final int index;
@@ -164,7 +163,6 @@ class AppBottomNav extends StatelessWidget {
     );
   }
 }
-
 
 class AppDrawer extends StatelessWidget {
   const AppDrawer({super.key});
@@ -350,18 +348,8 @@ class _Avatar extends StatelessWidget {
         ),
       );
 
-  Widget _defaultAvatar() => ColoredBox(
-        color: const Color(0xFFE6B91E),
-        child: Center(
-          child: Icon(
-            Icons.person_rounded,
-            color: Colors.white,
-            size: size * .68,
-          ),
-        ),
-      );
+  Widget _defaultAvatar() => RedCrossSeal(size: size - 4);
 }
-
 
 class UserAvatar extends StatelessWidget {
   final AppUser user;
