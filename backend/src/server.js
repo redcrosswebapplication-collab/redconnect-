@@ -6,7 +6,7 @@ const { HttpError } = require('./http');
 db.assertSupabaseConfig();
 const { routes, adminClient, profileForAuthId } = require('./routes');
 
-const MAX_BODY = 14 * 1024 * 1024; // two base64 ID photos fit comfortably
+const MAX_BODY = 14 * 1024 * 1024;
 
 function readBody(req) {
   return new Promise((resolve, reject) => {

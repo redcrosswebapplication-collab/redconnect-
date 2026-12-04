@@ -229,7 +229,7 @@ class _CardPanel extends StatelessWidget {
   }
 }
 
-/// The membership card artwork.
+
 class CardArt extends StatelessWidget {
   final Color color;
   const CardArt({super.key, required this.color});

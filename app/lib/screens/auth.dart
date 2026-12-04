@@ -9,14 +9,14 @@ import '../widgets/brand.dart';
 import '../widgets/common.dart';
 import 'privacy_policy.dart';
 
-/// Branded header and light authentication card shared by auth screens.
+
 class AuthScaffold extends StatelessWidget {
   final String subtitle;
   final String title;
   final IconData icon;
   final Widget child;
 
-  /// Rendered below the card, on the gradient (e.g. the sign-in/up switch link).
+
   final Widget? footer;
   const AuthScaffold({
     super.key,
@@ -236,7 +236,7 @@ Widget _eye(bool hidden, VoidCallback toggle) => IconButton(
   onPressed: toggle,
 );
 
-// ============================================================================
+
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
   @override
@@ -264,7 +264,7 @@ class _LoginScreenState extends State<LoginScreen> with FormErrors {
     setState(() => _busy = true);
     try {
       await state.login(_id.text.trim(), _pw.text);
-      nav.popUntil((r) => r.isFirst); // Gate swaps to the main app
+      nav.popUntil((r) => r.isFirst);
     } on ApiException catch (e) {
       if (!mounted) return;
       setState(() => applyApiError(e));
@@ -677,7 +677,7 @@ class _LoginHeaderClipper extends CustomClipper<Path> {
   bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
 }
 
-// ============================================================================
+
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
   @override
@@ -814,8 +814,8 @@ class _SignupScreenState extends State<SignupScreen> with FormErrors {
   }
 }
 
-// ============================================================================
-/// Two steps: ask for the email, then the 6-digit code + a new password.
+
+
 class ForgotPasswordScreen extends StatefulWidget {
   final String initialEmail;
   const ForgotPasswordScreen({super.key, this.initialEmail = ''});

@@ -36,39 +36,37 @@ class _UnsupportedDeviceScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const Scaffold(
-    body: SafeArea(
-      child: Center(
-        child: Padding(
-          padding: EdgeInsets.all(32),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.phone_android_rounded, size: 64, color: C.maroon),
-              SizedBox(height: 20),
-              Text(
-                'Android device required',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: C.ink,
-                  fontSize: 22,
-                  fontWeight: FontWeight.w800,
-                ),
+        body: SafeArea(
+          child: Center(
+            child: Padding(
+              padding: EdgeInsets.all(32),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.phone_android_rounded, size: 64, color: C.maroon),
+                  SizedBox(height: 20),
+                  Text(
+                    'Android device required',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: C.ink,
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  SizedBox(height: 10),
+                  ParagraphText(
+                    'RedCross Connect+ is available on Android phones and tablets.',
+                    style: TextStyle(color: C.muted, fontSize: 15),
+                  ),
+                ],
               ),
-              SizedBox(height: 10),
-              ParagraphText(
-                'RedCross Connect+ is available on Android phones and tablets.',
-                style: TextStyle(color: C.muted, fontSize: 15),
-              ),
-            ],
+            ),
           ),
         ),
-      ),
-    ),
-  );
+      );
 }
 
-/// Root widget: splash while restoring the session, then either the welcome
-/// screen (logged out) or the main app (logged in).
 class Gate extends StatelessWidget {
   const Gate({super.key});
 
@@ -104,43 +102,32 @@ class _Backdrop extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
-    value: SystemUiOverlayStyle.light,
-    child: Container(
-      width: double.infinity,
-      height: double.infinity,
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0xFFC94343), Color(0xFFA40000), Color(0xFF6E0000)],
+        value: SystemUiOverlayStyle.light,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Image.asset(
+              'assets/images/redcross_building.jpg',
+              fit: BoxFit.cover,
+              filterQuality: FilterQuality.medium,
+            ),
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color(0xB8C94343),
+                    Color(0xB8A40000),
+                    Color(0xCC6E0000)
+                  ],
+                ),
+              ),
+            ),
+            SafeArea(child: child),
+          ],
         ),
-      ),
-      child: Stack(
-        children: [
-          // soft oversized crosses as texture (stands in for the photo in the mock-up)
-          Positioned(
-            right: -70,
-            top: 80,
-            child: Icon(
-              Icons.add_rounded,
-              size: 300,
-              color: C.opacity(Colors.white, .05),
-            ),
-          ),
-          Positioned(
-            left: -90,
-            bottom: 40,
-            child: Icon(
-              Icons.add_rounded,
-              size: 260,
-              color: C.opacity(Colors.white, .05),
-            ),
-          ),
-          SafeArea(child: child),
-        ],
-      ),
-    ),
-  );
+      );
 }
 
 class _SplashLoading extends StatefulWidget {
@@ -229,10 +216,10 @@ class _OfflineRetry extends StatelessWidget {
   });
   @override
   Widget build(BuildContext context) => Scaffold(
-    body: _Backdrop(
-      child: ErrorRetry(message: message, onRetry: onRetry, dark: true),
-    ),
-  );
+        body: _Backdrop(
+          child: ErrorRetry(message: message, onRetry: onRetry, dark: true),
+        ),
+      );
 }
 
 class WelcomeScreen extends StatelessWidget {
@@ -247,7 +234,7 @@ class WelcomeScreen extends StatelessWidget {
           blur: 1,
           scale: 1,
           alignment: Alignment.center,
-          fit: BoxFit.fill,
+          fit: BoxFit.cover,
           scrimColors: const [
             C.welcomeScrimTop,
             C.welcomeScrimMid,
@@ -256,7 +243,6 @@ class WelcomeScreen extends StatelessWidget {
           showRadialGlow: false,
           child: SafeArea(
             child: TweenAnimationBuilder<double>(
-              // one orchestrated entrance, as the screen opens
               tween: Tween(begin: 0, end: 1),
               duration: const Duration(milliseconds: 700),
               curve: Curves.easeOutCubic,

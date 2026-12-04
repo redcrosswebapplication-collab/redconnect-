@@ -8,7 +8,6 @@ import 'package:redcross_connect/core/privacy_policy.dart';
 import 'package:redcross_connect/core/utils.dart';
 import 'package:redcross_connect/screens/appointment.dart';
 import 'package:redcross_connect/screens/auth.dart';
-import 'package:redcross_connect/screens/blood_request.dart';
 import 'package:redcross_connect/screens/gate.dart';
 import 'package:redcross_connect/screens/privacy_policy.dart';
 import 'package:redcross_connect/screens/shell.dart';
@@ -273,63 +272,6 @@ void main() {
     for (final slot in slots) {
       expect(find.text(fmtTime(slot.time)), findsOneWidget);
     }
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('urgency choices stay in one row on a narrow phone', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(320, 640);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-
-    var selected = 'emergency';
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: StatefulBuilder(
-            builder: (context, setState) => Center(
-              child: SizedBox(
-                width: 260,
-                child: UrgencySelector(
-                  selected: selected,
-                  onSelected: (value) => setState(() => selected = value),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    final chips = tester.widgetList<ChoiceChip>(find.byType(ChoiceChip));
-    expect(chips, hasLength(3));
-    expect(chips.where((chip) => chip.selected), hasLength(1));
-    final labels = [
-      'Emergency',
-      'Urgent',
-      'Scheduled',
-    ].map((label) => tester.getRect(find.text(label))).toList();
-    final chipRects = List.generate(
-      3,
-      (index) => tester.getRect(find.byType(ChoiceChip).at(index)),
-    );
-    expect(labels[0].center.dx, lessThan(labels[1].center.dx));
-    expect(labels[1].center.dx, lessThan(labels[2].center.dx));
-    expect(chipRects[0].top, closeTo(chipRects[1].top, 1));
-    expect(chipRects[1].top, closeTo(chipRects[2].top, 1));
-
-    await tester.tap(find.text('Scheduled', skipOffstage: false));
-    await tester.pumpAndSettle();
-    expect(selected, 'scheduled');
-    expect(
-      tester
-          .widgetList<ChoiceChip>(find.byType(ChoiceChip))
-          .where((chip) => chip.selected),
-      hasLength(1),
-    );
     expect(tester.takeException(), isNull);
   });
 

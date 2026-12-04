@@ -8,14 +8,14 @@ import 'privacy_policy.dart';
 
 final navigatorKey = GlobalKey<NavigatorState>();
 
-/// App-wide state: who is logged in, which bottom tab is active.
+
 class AppState extends ChangeNotifier {
   final ApiClient api = ApiClient();
   late final StreamSubscription<AuthState> _authSubscription;
   bool _waitingForOAuth = false;
   AppUser? user;
   bool booting = true;
-  String? bootError; // set when a saved session could not be verified (offline)
+  String? bootError;
   int tab = 0;
   bool privacyPolicyAccepted = false;
   String? privacyPolicyAcceptedAt;
@@ -126,7 +126,7 @@ class AppState extends ChangeNotifier {
       user = await api.me();
       notifyListeners();
     } on ApiException {
-      // keep the cached user; screens show their own errors
+
     }
   }
 

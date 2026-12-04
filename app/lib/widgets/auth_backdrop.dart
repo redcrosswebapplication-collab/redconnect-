@@ -4,12 +4,12 @@ import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
 
-/// Full-bleed backdrop for the authentication screens.
-///
-/// The chapter photo is deliberately softened: it is a small frame, so it is
-/// blurred and scaled into an atmospheric wash rather than shown as a sharp
-/// subject, then covered by a brand-red scrim so the lockup and footer link
-/// keep their contrast.
+
+
+
+
+
+
 class AuthBackdrop extends StatelessWidget {
   final Widget child;
   final double blur;
@@ -40,8 +40,8 @@ class AuthBackdrop extends StatelessWidget {
   Widget build(BuildContext context) => Stack(
         fit: StackFit.expand,
         children: [
-          // The photo, pushed out of focus and over-scaled so the blur never
-          // samples past the edges of the frame.
+
+
           ClipRect(
             child: ImageFiltered(
               imageFilter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
@@ -57,7 +57,7 @@ class AuthBackdrop extends StatelessWidget {
             ),
           ),
 
-          // Brand scrim: keeps the red identity and the text contrast.
+
           DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
@@ -68,7 +68,7 @@ class AuthBackdrop extends StatelessWidget {
             ),
           ),
 
-          // A soft light behind the form so the panel reads as lit by itself.
+
           if (showRadialGlow)
             const DecoratedBox(
               decoration: BoxDecoration(

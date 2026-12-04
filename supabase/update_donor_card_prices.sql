@@ -1,4 +1,4 @@
--- Apply to an existing Supabase project to update only the affected card types.
+
 begin;
 
 update public.card_types

@@ -7,7 +7,7 @@ class AppUser {
   final String? phone;
   final String? avatarUrl;
   final bool isDonor;
-  final String verificationStatus; // none | pending | approved | rejected
+  final String verificationStatus;
   final int unreadCount;
 
   const AppUser({

@@ -4,11 +4,11 @@ class HttpError extends Error {
   constructor(status, message, fields) {
     super(message);
     this.status = status;
-    this.fields = fields; // optional { fieldName: 'message' }
+    this.fields = fields;
   }
 }
 
-// ---- validation helpers -------------------------------------------------------
+
 const PH_MOBILE = /^(?:\+?63|0)9\d{9}$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'];
@@ -71,7 +71,7 @@ class Validator {
   }
 }
 
-// ---- date helpers (time-zone aware) ------------------------------------------
+
 function nowIn(tz) {
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit',
@@ -84,6 +84,6 @@ function ageOn(birthISO, todayISO) {
   const [ty, tm, td] = todayISO.split('-').map(Number);
   return ty - by - (tm < bm || (tm === bm && td < bd) ? 1 : 0);
 }
-const dayOfWeek = (iso) => new Date(iso + 'T00:00:00Z').getUTCDay(); // 0 = Sunday
+const dayOfWeek = (iso) => new Date(iso + 'T00:00:00Z').getUTCDay();
 
 module.exports = { HttpError, Validator, BLOOD_GROUPS, nowIn, ageOn, dayOfWeek };

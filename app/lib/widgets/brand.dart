@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../core/theme.dart';
 
-/// RedCross Connect+ mark, shared across every in-app logo placement.
+
 class AppLogo extends StatelessWidget {
   final double size;
   const AppLogo({super.key, this.size = 120});
@@ -17,7 +17,7 @@ class AppLogo extends StatelessWidget {
       ));
 }
 
-/// Logo + "REDCROSS / Connect+" wordmark.
+
 class BrandLockup extends StatelessWidget {
   final double logoSize;
   final Color connectColor;
@@ -46,7 +46,7 @@ class BrandLockup extends StatelessWidget {
       ]);
 }
 
-/// White text with a black outline (the "SAVE LIVES" / "NOW !" treatment).
+
 class OutlinedText extends StatelessWidget {
   final String text;
   final double size;

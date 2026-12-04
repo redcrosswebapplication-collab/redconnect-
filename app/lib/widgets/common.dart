@@ -5,9 +5,6 @@ import '../core/api.dart';
 import '../core/theme.dart';
 import '../core/utils.dart';
 
-// ----------------------------------------------------------------------------
-// Feedback
-// ----------------------------------------------------------------------------
 void toast(BuildContext context, String message, {bool error = false}) {
   final m = ScaffoldMessenger.of(context);
   m.hideCurrentSnackBar();
@@ -45,9 +42,6 @@ Future<bool> confirm(BuildContext context,
   return r ?? false;
 }
 
-// ----------------------------------------------------------------------------
-// Validators
-// ----------------------------------------------------------------------------
 class V {
   static String? Function(String?) required(String label) =>
       (v) => (v == null || v.trim().isEmpty) ? '$label is required' : null;
@@ -88,7 +82,6 @@ class V {
   }
 }
 
-/// Lets a State hold server-side field errors (422 responses) next to client validation.
 mixin FormErrors<T extends StatefulWidget> on State<T> {
   final Map<String, String> srv = {};
   void clearErr(String key) {
@@ -102,9 +95,6 @@ mixin FormErrors<T extends StatefulWidget> on State<T> {
   }
 }
 
-// ----------------------------------------------------------------------------
-// Inputs
-// ----------------------------------------------------------------------------
 enum FieldStyle { pill, form, outlined, glass, auth }
 
 class AppTextField extends StatelessWidget {
@@ -188,7 +178,7 @@ class AppTextField extends StatelessWidget {
         border = const BorderSide(color: Colors.black, width: 1);
         break;
       case FieldStyle.auth:
-        fill = const Color(0xC7FFFFFF); // translucent, sits on the glass panel
+        fill = const Color(0xC7FFFFFF);
         hintColor = C.authPlaceholder;
         textColor = C.ink;
         errorColor = const Color(0xFF8E1B12);
@@ -261,7 +251,6 @@ class AppTextField extends StatelessWidget {
   }
 }
 
-/// Label above a field (used on white cards).
 class FieldLabel extends StatelessWidget {
   final String text;
   final String? hint;
@@ -285,9 +274,6 @@ class FieldLabel extends StatelessWidget {
       );
 }
 
-// ----------------------------------------------------------------------------
-// Buttons / chrome
-// ----------------------------------------------------------------------------
 class PrimaryButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
@@ -357,7 +343,6 @@ class PrimaryButton extends StatelessWidget {
       );
 }
 
-/// Round translucent back button from the design.
 class RoundBack extends StatelessWidget {
   final Color color;
   const RoundBack({super.key, this.color = Colors.white});
@@ -425,8 +410,6 @@ class WhiteCard extends StatelessWidget {
       );
 }
 
-/// Frosted panel that lets a branded gradient show through behind it.
-/// The shadow lives on an unclipped wrapper so the blur stays inside the radius.
 class GlassPanel extends StatelessWidget {
   final Widget child;
   final EdgeInsets padding;
@@ -496,7 +479,7 @@ class StatusChip extends StatelessWidget {
         bg = const Color(0xFFF6DEDC);
         fg = const Color(0xFFA32A22);
         break;
-      default: // pending, awaiting_review, open
+      default:
         bg = const Color(0xFFFBEFD5);
         fg = const Color(0xFF8A5A00);
     }
@@ -723,6 +706,7 @@ class EmptyView extends StatelessWidget {
 class ParagraphText extends StatelessWidget {
   final String text;
   final TextStyle? style;
+  final TextAlign textAlign;
   final int? maxLines;
   final TextOverflow? overflow;
 
@@ -730,6 +714,7 @@ class ParagraphText extends StatelessWidget {
     this.text, {
     super.key,
     this.style,
+    this.textAlign = TextAlign.start,
     this.maxLines,
     this.overflow,
   });
@@ -737,14 +722,13 @@ class ParagraphText extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
         text,
-        textAlign: TextAlign.start,
+        textAlign: textAlign,
         style: style,
         maxLines: maxLines,
         overflow: overflow,
       );
 }
 
-/// Runs [fn] while disabling double taps; shows server errors as toasts.
 Future<T?> guard<T>(BuildContext context, Future<T> Function() fn) async {
   try {
     return await fn();

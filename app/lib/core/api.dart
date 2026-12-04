@@ -35,7 +35,7 @@ String authErrorMessage(String message, {String? code}) {
     case 'validation_failed':
       if (normalized.contains('unsupported provider') &&
           normalized.contains('not enabled')) {
-        return 'Google sign-in is not enabled for this Supabase project. Enable Google under Authentication → Sign In / Providers, then try again.';
+        return 'Google sign-in is not enabled for this Supabase project. Enable Google under Authentication â†’ Sign In / Providers, then try again.';
       }
   }
   if (normalized.contains('email rate limit') ||
@@ -147,7 +147,7 @@ class ApiClient {
     return AuthResult(session.accessToken, await me());
   }
 
-  // ---------- auth ----------
+
   Future<AuthResult> login(String identifier, String password) =>
       _run(() async {
         final email = identifier.trim();
@@ -179,7 +179,7 @@ class ApiClient {
         final result = await _authResult(response);
         if (result.user == null) {
           throw ApiException(
-            'Supabase created the account but did not sign it in. If email confirmation is enabled, disable it under Authentication → Sign In / Providers → Email, then check Authentication → Users before retrying.',
+            'Supabase created the account but did not sign it in. If email confirmation is enabled, disable it under Authentication â†’ Sign In / Providers â†’ Email, then check Authentication â†’ Users before retrying.',
           );
         }
         return result;
@@ -230,7 +230,7 @@ class ApiClient {
   Future<void> loginWithGoogle() => _run(() async {
         if (!await _googleProviderEnabled()) {
           throw ApiException(
-            'Google sign-in is disabled for this app. The project admin must enable Google in Supabase Authentication → Sign In / Providers and add Google OAuth credentials.',
+            'Google sign-in is disabled for this app. The project admin must enable Google in Supabase Authentication â†’ Sign In / Providers and add Google OAuth credentials.',
           );
         }
 
@@ -243,8 +243,8 @@ class ApiClient {
         }
       });
 
-  /// Sends Supabase's recovery email. Configure its template to include the
-  /// six-digit token used by the app's recovery form.
+
+
   Future<String?> forgotPassword(String email) => _run(() async {
         await _client.auth.resetPasswordForEmail(email.trim());
         return null;
@@ -283,7 +283,7 @@ class ApiClient {
         return AppUser.fromJson(json);
       });
 
-  // ---------- appointments ----------
+
   Future<List<Slot>> availability(String date) => _run(() async {
         final rows = await _client.rpc(
           'get_appointment_availability',
@@ -343,7 +343,7 @@ class ApiClient {
         await _client.rpc('cancel_appointment', params: {'p_id': id});
       });
 
-  // ---------- blood requests ----------
+
   Map<String, dynamic> _bloodRequestJson(Map<String, dynamic> row) => {
         'id': row['id'],
         'patientName': row['patient_name'],
@@ -390,7 +390,7 @@ class ApiClient {
         await _client.rpc('cancel_blood_request', params: {'p_id': id});
       });
 
-  // ---------- donor verification ----------
+
   Future<DonorVerification?> donorVerification() => _run(() async {
         final profileId = await _profileId();
         final row = await _client
@@ -509,7 +509,7 @@ class ApiClient {
     }
   }
 
-  // ---------- cards ----------
+
   Future<List<CardType>> cardTypes() => _run(() async {
         final rows =
             await _client.from('card_types').select().order('sort_order');
@@ -568,7 +568,7 @@ class ApiClient {
         });
       });
 
-  // ---------- notifications ----------
+
   Future<List<AppNotification>> notifications() => _run(() async {
         final profileId = await _profileId();
         final rows = await _client

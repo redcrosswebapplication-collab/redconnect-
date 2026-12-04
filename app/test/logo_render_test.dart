@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:redcross_connect/widgets/brand.dart';
 
-/// Renders [AppLogo] to guard the bundled logo artwork.
+
 void main() {
   testWidgets('logo golden', (tester) async {
     final logo =

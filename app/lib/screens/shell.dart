@@ -14,7 +14,7 @@ import 'donor_verification.dart';
 import 'my_requests.dart';
 import 'notifications.dart';
 
-/// Logged-in container: 4 tabs (Home / Card / Request / Appointment) + the slide-out menu.
+
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
   @override
@@ -30,7 +30,7 @@ class _MainShellState extends State<MainShell> {
   @override
   Widget build(BuildContext context) {
     final s = context.watch<AppState>();
-    _visited.add(s.tab); // tabs are built lazily, then kept alive
+    _visited.add(s.tab);
 
     final tabs = <Widget>[
       DashboardTab(onMenu: _openMenu),
@@ -40,7 +40,7 @@ class _MainShellState extends State<MainShell> {
     ];
 
     return PopScope(
-      canPop: s.tab == 0, // system back from another tab returns Home first
+      canPop: s.tab == 0,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) context.read<AppState>().setTab(0);
       },
@@ -60,7 +60,7 @@ class _MainShellState extends State<MainShell> {
   }
 }
 
-// ============================================================================
+
 class AppBottomNav extends StatelessWidget {
   final int index;
   final ValueChanged<int> onTap;
@@ -156,7 +156,7 @@ class AppBottomNav extends StatelessWidget {
   }
 }
 
-// ============================================================================
+
 class AppDrawer extends StatelessWidget {
   const AppDrawer({super.key});
 
@@ -347,7 +347,7 @@ class _Avatar extends StatelessWidget {
       );
 }
 
-/// Exposed so the dashboard header can reuse the same avatar.
+
 class UserAvatar extends StatelessWidget {
   final AppUser user;
   final double size;

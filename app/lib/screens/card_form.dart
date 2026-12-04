@@ -169,8 +169,8 @@ class _CardFormScreenState extends State<CardFormScreen> with FormErrors {
                                       children: [
                                         const FieldLabel('Card type'),
                                         DropdownButtonFormField<String>(
-                                          // Keep the pre-3.33 argument for the Flutter 3.22 minimum.
-                                          // ignore: deprecated_member_use
+
+
                                           value: _code,
                                           isExpanded: true,
                                           icon: const Icon(Icons
@@ -202,7 +202,7 @@ class _CardFormScreenState extends State<CardFormScreen> with FormErrors {
                                               DropdownMenuItem(
                                                   value: c.code,
                                                   child: Text(
-                                                      '${c.name} · ${peso(c.price)}',
+                                                      '${c.name} Â· ${peso(c.price)}',
                                                       overflow: TextOverflow
                                                           .ellipsis)),
                                           ],

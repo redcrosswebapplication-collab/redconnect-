@@ -10,8 +10,6 @@ import '../widgets/common.dart';
 import '../widgets/tiles.dart';
 import 'my_requests.dart';
 
-// ============================================================================
-/// Tab: intro ("Book Appointment Easily") + the user's upcoming appointments.
 class AppointmentTab extends StatefulWidget {
   final VoidCallback onMenu;
   const AppointmentTab({super.key, required this.onMenu});
@@ -39,22 +37,28 @@ class _AppointmentTabState extends State<AppointmentTab> {
   }
 
   Future<void> _book() async {
-    final ok = await Navigator.push<bool>(context,
-        MaterialPageRoute(builder: (_) => const AppointmentFormScreen()));
+    final ok = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(builder: (_) => const AppointmentFormScreen()),
+    );
     if (ok == true && mounted) _reload();
   }
 
   Future<void> _cancel(Appointment a) async {
     final api = context.read<AppState>().api;
-    final yes = await confirm(context,
-        title: 'Cancel appointment?',
-        message:
-            '${fmtDay(a.date)} at ${fmtTime(a.time)} will be released for other donors.',
-        yes: 'Cancel it',
-        no: 'Keep it');
+    final yes = await confirm(
+      context,
+      title: 'Cancel appointment?',
+      message:
+          '${fmtDay(a.date)} at ${fmtTime(a.time)} will be released for other donors.',
+      yes: 'Cancel it',
+      no: 'Keep it',
+    );
     if (!yes || !mounted) return;
     final done = await guard(
-        context, () => api.cancelAppointment(a.id).then((_) => true));
+      context,
+      () => api.cancelAppointment(a.id).then((_) => true),
+    );
     if (done == true && mounted) {
       toast(context, 'Appointment cancelled');
       _reload();
@@ -65,8 +69,12 @@ class _AppointmentTabState extends State<AppointmentTab> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar:
-          redAppBar(context, 'APPOINTMENT', back: false, onMenu: widget.onMenu),
+      appBar: redAppBar(
+        context,
+        'APPOINTMENT',
+        back: false,
+        onMenu: widget.onMenu,
+      ),
       body: RefreshIndicator(
         color: C.maroon,
         onRefresh: _reload,
@@ -79,76 +87,109 @@ class _AppointmentTabState extends State<AppointmentTab> {
                 width: 116,
                 height: 116,
                 decoration: BoxDecoration(
-                    color: const Color(0xFFD0EAF5),
-                    shape: BoxShape.circle,
-                    border:
-                        Border.all(color: const Color(0xFFD25353), width: 5)),
-                child: const Icon(Icons.calendar_month_rounded,
-                    size: 60, color: Color(0xFFB01212)),
+                  color: const Color(0xFFD0EAF5),
+                  shape: BoxShape.circle,
+                  border: Border.all(color: const Color(0xFFD25353), width: 5),
+                ),
+                child: const Icon(
+                  Icons.calendar_month_rounded,
+                  size: 60,
+                  color: Color(0xFFB01212),
+                ),
               ),
             ),
             const SizedBox(height: 16),
             const FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text('Book Appointment Easily',
-                    style: TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.w800,
-                        color: Colors.black))),
+              fit: BoxFit.scaleDown,
+              child: Text(
+                'Book Appointment Easily',
+                style: TextStyle(
+                  fontSize: 23,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: .1,
+                  color: C.ink,
+                ),
+              ),
+            ),
             const SizedBox(height: 10),
             const ParagraphText(
-                'Check availability and book your appointment in seconds, no calls needed.',
-                style: TextStyle(
-                    fontSize: 15.5,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF777070),
-                    height: 1.35)),
+              'Check availability and book your appointment in seconds, no calls needed.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 13.5,
+                fontWeight: FontWeight.w400,
+                color: Color(0xFF777070),
+                height: 1.25,
+              ),
+            ),
             const SizedBox(height: 18),
             PrimaryButton(
-                label: 'Get Started',
-                onPressed: _book,
-                color: C.deepRed,
-                height: 54),
+              label: 'Get Started',
+              onPressed: _book,
+              color: C.deepRed,
+              height: 54,
+            ),
             const SizedBox(height: 22),
-            Row(children: [
-              const Expanded(
-                  child: Text('Your appointments',
-                      style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800,
-                          color: Colors.black))),
-              TextButton(
+            Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    'Your appointments',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.black,
+                    ),
+                  ),
+                ),
+                TextButton(
                   onPressed: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (_) =>
-                              const MyRequestsScreen(initialTab: 0))),
-                  child: const Text('See all',
-                      style: TextStyle(
-                          fontWeight: FontWeight.w800, color: C.maroon))),
-            ]),
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const MyRequestsScreen(initialTab: 0),
+                    ),
+                  ),
+                  child: const Text(
+                    'See all',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w800,
+                      color: C.maroon,
+                    ),
+                  ),
+                ),
+              ],
+            ),
             const SizedBox(height: 6),
             FutureBuilder<List<Appointment>>(
               future: _list,
               builder: (context, snap) {
                 if (snap.connectionState != ConnectionState.done) {
                   return const Padding(
-                      padding: EdgeInsets.all(24),
-                      child: LoadingView(compact: true));
+                    padding: EdgeInsets.all(24),
+                    child: LoadingView(compact: true),
+                  );
                 }
                 if (snap.hasError) {
                   final m = snap.error is ApiException
                       ? (snap.error as ApiException).message
                       : 'Could not load appointments.';
                   return Padding(
-                      padding: const EdgeInsets.all(8),
-                      child: Row(children: [
+                    padding: const EdgeInsets.all(8),
+                    child: Row(
+                      children: [
                         Expanded(
-                            child: Text(m,
-                                style: const TextStyle(color: C.muted))),
+                          child: Text(
+                            m,
+                            style: const TextStyle(color: C.muted),
+                          ),
+                        ),
                         TextButton(
-                            onPressed: _reload, child: const Text('Retry'))
-                      ]));
+                          onPressed: _reload,
+                          child: const Text('Retry'),
+                        ),
+                      ],
+                    ),
+                  );
                 }
                 final today = ymd(DateTime.now());
                 final upcoming = snap.data!
@@ -158,15 +199,22 @@ class _AppointmentTabState extends State<AppointmentTab> {
                     .toList();
                 if (upcoming.isEmpty) {
                   return const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 14),
-                      child: ParagraphText('No upcoming appointments yet.',
-                          style: TextStyle(
-                              color: C.muted, fontWeight: FontWeight.w600)));
+                    padding: EdgeInsets.symmetric(vertical: 14),
+                    child: ParagraphText(
+                      'No upcoming appointments yet.',
+                      style: TextStyle(
+                        color: C.muted,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  );
                 }
-                return Column(children: [
-                  for (final a in upcoming)
-                    AppointmentTile(a, onCancel: () => _cancel(a))
-                ]);
+                return Column(
+                  children: [
+                    for (final a in upcoming)
+                      AppointmentTile(a, onCancel: () => _cancel(a)),
+                  ],
+                );
               },
             ),
           ],
@@ -176,7 +224,6 @@ class _AppointmentTabState extends State<AppointmentTab> {
   }
 }
 
-// ============================================================================
 class AppointmentFormScreen extends StatefulWidget {
   const AppointmentFormScreen({super.key});
   @override
@@ -265,38 +312,55 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
     setState(() => _busy = true);
     try {
       final a = await api.bookAppointment(
-          fullName: _name.text.trim(),
-          phone: _phone.text.trim(),
-          date: ymd(_date!),
-          time: _time!);
+        fullName: _name.text.trim(),
+        phone: _phone.text.trim(),
+        date: ymd(_date!),
+        time: _time!,
+      );
       if (!mounted) return;
       await showDialog<void>(
         context: context,
         barrierDismissible: false,
         builder: (c) => AlertDialog(
-          icon: const Icon(Icons.event_available_rounded,
-              color: Color(0xFF2E7D32), size: 52),
-          title: const Text('Appointment booked',
-              style: TextStyle(fontWeight: FontWeight.w800)),
-          content: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text(fmtDay(a.date),
-                style:
-                    const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
-            Text(fmtTime(a.time),
+          icon: const Icon(
+            Icons.event_available_rounded,
+            color: Color(0xFF2E7D32),
+            size: 52,
+          ),
+          title: const Text(
+            'Appointment booked',
+            style: TextStyle(fontWeight: FontWeight.w800),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                fmtDay(a.date),
                 style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
-                    color: C.deepRed)),
-            const SizedBox(height: 10),
-            const ParagraphText(
-                "We'll confirm it shortly. You can track or cancel it from the Appointment tab.",
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
                 ),
-          ]),
+              ),
+              Text(
+                fmtTime(a.time),
+                style: const TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                  color: C.deepRed,
+                ),
+              ),
+              const SizedBox(height: 10),
+              const ParagraphText(
+                "We'll confirm it shortly. You can track or cancel it from the Appointment tab.",
+              ),
+            ],
+          ),
           actions: [
             FilledButton(
-                style: FilledButton.styleFrom(backgroundColor: C.deepRed),
-                onPressed: () => Navigator.pop(c),
-                child: const Text('Done'))
+              style: FilledButton.styleFrom(backgroundColor: C.deepRed),
+              onPressed: () => Navigator.pop(c),
+              child: const Text('Done'),
+            ),
           ],
         ),
       );
@@ -316,30 +380,45 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
 
   Widget _slotArea() {
     if (_date == null) {
-      return const ParagraphText('Choose a date to see available times.',
-          style: TextStyle(color: Colors.white70, fontWeight: FontWeight.w600));
+      return const ParagraphText(
+        'Choose a date to see available times.',
+        style: TextStyle(color: Colors.white70, fontWeight: FontWeight.w600),
+      );
     }
     if (_loadingSlots) {
       return const Padding(
-          padding: EdgeInsets.all(12),
-          child: Center(child: CircularProgressIndicator(color: Colors.white)));
+        padding: EdgeInsets.all(12),
+        child: Center(child: CircularProgressIndicator(color: Colors.white)),
+      );
     }
     if (_slotsError != null) {
-      return Row(children: [
-        Expanded(
-            child: ParagraphText(_slotsError!,
-                style: const TextStyle(color: Colors.white))),
-        TextButton(
+      return Row(
+        children: [
+          Expanded(
+            child: ParagraphText(
+              _slotsError!,
+              style: const TextStyle(color: Colors.white),
+            ),
+          ),
+          TextButton(
             onPressed: _loadSlots,
-            child: const Text('Retry',
-                style: TextStyle(
-                    color: Colors.white, fontWeight: FontWeight.w800))),
-      ]);
+            child: const Text(
+              'Retry',
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+        ],
+      );
     }
     final slots = _slots ?? const <Slot>[];
     if (slots.isEmpty) {
-      return const ParagraphText('No slots left on this day. Please pick another date.',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700));
+      return const ParagraphText(
+        'No slots left on this day. Please pick another date.',
+        style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
+      );
     }
     return PreferredTimeGrid(
       slots: slots,
@@ -360,51 +439,63 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
         child: SingleChildScrollView(
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           padding: EdgeInsets.fromLTRB(
-              14, 4, 14, MediaQuery.viewInsetsOf(context).bottom + 24),
+            14,
+            4,
+            14,
+            MediaQuery.viewInsetsOf(context).bottom + 24,
+          ),
           child: Form(
             key: _form,
-            child: Column(children: [
-              Align(
+            child: Column(
+              children: [
+                Align(
                   alignment: Alignment.centerLeft,
-                  child: const RoundBack(color: C.maroon)),
-              const AppLogo(size: 72),
-              const SizedBox(height: 6),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
-                decoration: BoxDecoration(
-                    color: C.formCard, borderRadius: BorderRadius.circular(28)),
-                child: Column(
+                  child: const RoundBack(color: C.maroon),
+                ),
+                const AppLogo(size: 72),
+                const SizedBox(height: 6),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
+                  decoration: BoxDecoration(
+                    color: C.formCard,
+                    borderRadius: BorderRadius.circular(28),
+                  ),
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       const Text(
-                          'Please fill out the form below to make an appointment',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w800,
-                              height: 1.3)),
+                        'Please fill out the form below to make an appointment',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                          height: 1.3,
+                        ),
+                      ),
                       const SizedBox(height: 14),
                       AppTextField(
-                          hint: 'Full Name',
-                          controller: _name,
-                          style: FieldStyle.glass,
-                          capitalization: TextCapitalization.words,
-                          textInputAction: TextInputAction.next,
-                          validator: V.minLen('Full name', 2),
-                          serverError: srv['fullName'],
-                          onChanged: (_) => clearErr('fullName')),
+                        hint: 'Full Name',
+                        controller: _name,
+                        style: FieldStyle.glass,
+                        capitalization: TextCapitalization.words,
+                        textInputAction: TextInputAction.next,
+                        validator: V.minLen('Full name', 2),
+                        serverError: srv['fullName'],
+                        onChanged: (_) => clearErr('fullName'),
+                      ),
                       const SizedBox(height: 10),
                       AppTextField(
-                          hint: 'Phone Number',
-                          controller: _phone,
-                          style: FieldStyle.glass,
-                          keyboardType: TextInputType.phone,
-                          textInputAction: TextInputAction.next,
-                          validator: V.phone(label: 'Phone number'),
-                          serverError: srv['phone'],
-                          onChanged: (_) => clearErr('phone')),
+                        hint: 'Phone Number',
+                        controller: _phone,
+                        style: FieldStyle.glass,
+                        keyboardType: TextInputType.phone,
+                        textInputAction: TextInputAction.next,
+                        validator: V.phone(label: 'Phone number'),
+                        serverError: srv['phone'],
+                        onChanged: (_) => clearErr('phone'),
+                      ),
                       const SizedBox(height: 10),
                       AppTextField(
                         hint: 'Preferred Date',
@@ -412,44 +503,58 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen>
                         style: FieldStyle.glass,
                         readOnly: true,
                         onTap: _pickDate,
-                        suffix: const Icon(Icons.calendar_month_rounded,
-                            color: Colors.white),
+                        suffix: const Icon(
+                          Icons.calendar_month_rounded,
+                          color: Colors.white,
+                        ),
                         validator: (_) => _date == null ? 'Pick a date' : null,
                         serverError: srv['date'],
                       ),
                       const SizedBox(height: 14),
-                      const Text('Preferred Time',
-                          style: TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w800,
-                              fontSize: 15)),
+                      const Text(
+                        'Preferred Time',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 15,
+                        ),
+                      ),
                       const SizedBox(height: 8),
                       _slotArea(),
                       if (_timeErr || srv['time'] != null)
                         Padding(
-                            padding: const EdgeInsets.only(top: 8),
-                            child: Text(srv['time'] ?? 'Pick a time',
-                                style: const TextStyle(
-                                    color: Color(0xFFFFD6D1),
-                                    fontWeight: FontWeight.w700))),
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Text(
+                            srv['time'] ?? 'Pick a time',
+                            style: const TextStyle(
+                              color: Color(0xFFFFD6D1),
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
                       const SizedBox(height: 16),
                       const Text(
-                          'By clicking Book Appointment, you agree to our policy terms and conditions.',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700)),
+                        'By clicking Book Appointment, you agree to our policy terms and conditions.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                       const SizedBox(height: 12),
                       PrimaryButton(
-                          label: 'BOOK APPOINTMENT',
-                          onPressed: _submit,
-                          loading: _busy,
-                          color: const Color(0xFFCE2E2E),
-                          height: 52),
-                    ]),
-              ),
-            ]),
+                        label: 'BOOK APPOINTMENT',
+                        onPressed: _submit,
+                        loading: _busy,
+                        color: const Color(0xFFCE2E2E),
+                        height: 52,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -548,8 +653,11 @@ class PreferredTimeGrid extends StatelessWidget {
                             ),
                             if (selected) ...[
                               const SizedBox(width: 3),
-                              const Icon(Icons.check_circle_rounded,
-                                  size: 15, color: C.deepRed),
+                              const Icon(
+                                Icons.check_circle_rounded,
+                                size: 15,
+                                color: C.deepRed,
+                              ),
                             ],
                           ],
                         ),

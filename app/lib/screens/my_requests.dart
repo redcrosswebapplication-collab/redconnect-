@@ -8,8 +8,8 @@ import '../widgets/common.dart';
 import '../widgets/tiles.dart';
 import 'donor_verification.dart';
 
-/// One place to follow everything the user has submitted.
-/// initialTab: 0 appointments, 1 blood requests, 2 cards, 3 donor verification.
+
+
 class MyRequestsScreen extends StatelessWidget {
   final int initialTab;
   const MyRequestsScreen({super.key, this.initialTab = 0});
