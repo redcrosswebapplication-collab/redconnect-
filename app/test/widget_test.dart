@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:redcross_connect/core/api.dart';
 import 'package:redcross_connect/core/config.dart';
@@ -10,6 +11,7 @@ import 'package:redcross_connect/screens/appointment.dart';
 import 'package:redcross_connect/screens/auth.dart';
 import 'package:redcross_connect/screens/card_select.dart';
 import 'package:redcross_connect/screens/gate.dart';
+import 'package:redcross_connect/screens/my_requests.dart';
 import 'package:redcross_connect/screens/privacy_policy.dart';
 import 'package:redcross_connect/screens/shell.dart';
 import 'package:redcross_connect/widgets/common.dart';
@@ -116,6 +118,31 @@ void main() {
     expect(find.text('PHILIPPINE'), findsOneWidget);
     expect(find.text('VALID THRU:'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('donor empty state matches the reference text-only layout',
+      (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(body: DonorEmptyView()),
+      ),
+    );
+
+    expect(find.text('Not a donor yet'), findsOneWidget);
+    expect(
+      find.text('Verify your identity to join our donor community.'),
+      findsOneWidget,
+    );
+    expect(find.byType(FilledButton), findsNothing);
+    expect(find.byIcon(Icons.volunteer_activism_rounded), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  test('packages the supplied Philippine Red Cross seal', () async {
+    final image = await rootBundle.load(
+      'assets/images/philippine_red_cross_seal.png',
+    );
+    expect(image.lengthInBytes, greaterThan(0));
   });
 
   testWidgets('renders the original login screen', (tester) async {

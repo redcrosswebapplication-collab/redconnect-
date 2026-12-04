@@ -300,62 +300,13 @@ class _RedCrossLogo extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
         label: 'Red Cross logo',
         image: true,
-        child: SizedBox.square(
-          dimension: size,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: const Color(0xFFE7A0A8), width: 2),
-              color: const Color(0xFFFFFBFB),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(5),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: const Color(0xFFD20A1E), width: 2),
-                ),
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    Positioned(
-                      top: size * .2,
-                      child: Container(
-                        width: size * .2,
-                        height: size * .37,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFD20A1E),
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                      ),
-                    ),
-                    Positioned(
-                      top: size * .285,
-                      child: Container(
-                        width: size * .37,
-                        height: size * .2,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFD20A1E),
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                      ),
-                    ),
-                    Positioned(
-                      bottom: size * .105,
-                      child: const Text(
-                        'RED CROSS',
-                        style: TextStyle(
-                          color: C.ink,
-                          fontSize: 6,
-                          height: 1,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+        child: ClipOval(
+          child: Image.asset(
+            'assets/images/philippine_red_cross_seal.png',
+            width: size,
+            height: size,
+            fit: BoxFit.cover,
+            filterQuality: FilterQuality.high,
           ),
         ),
       );

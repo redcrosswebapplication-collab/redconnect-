@@ -6,8 +6,42 @@ import '../core/session.dart';
 import '../core/theme.dart';
 import '../widgets/common.dart';
 import '../widgets/tiles.dart';
-import 'donor_verification.dart';
 
+
+class DonorEmptyView extends StatelessWidget {
+  const DonorEmptyView({super.key});
+
+  @override
+  Widget build(BuildContext context) => Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: const [
+              Text(
+                'Not a donor yet',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: C.ink,
+                  fontSize: 21,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              SizedBox(height: 8),
+              Text(
+                'Verify your identity to join our donor community.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: C.muted,
+                  fontSize: 17,
+                  height: 1.3,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+}
 
 
 class MyRequestsScreen extends StatelessWidget {
@@ -74,28 +108,7 @@ class MyRequestsScreen extends StatelessWidget {
               final v = await api.donorVerification();
               return v == null ? <DonorVerification>[] : [v];
             },
-            empty: Builder(
-              builder: (context) => Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(32),
-                  child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    const EmptyView(
-                        icon: Icons.volunteer_activism_rounded,
-                        title: 'Not a donor yet',
-                        message:
-                            'Verify your identity to join our donor community.'),
-                    FilledButton(
-                      style: FilledButton.styleFrom(backgroundColor: C.deepRed),
-                      onPressed: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (_) => const DonorVerificationScreen())),
-                      child: const Text('Be a Blood Donor'),
-                    ),
-                  ]),
-                ),
-              ),
-            ),
+            empty: const DonorEmptyView(),
             tile: (v, _) => VerificationTile(v),
           ),
         ]),
