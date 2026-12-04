@@ -20,6 +20,7 @@ class AppState extends ChangeNotifier {
   bool privacyPolicyAccepted = false;
   String? privacyPolicyAcceptedAt;
   String? privacyPolicyVersion;
+  bool showingProfile = false;
 
   bool get hasAcceptedCurrentPrivacyPolicy =>
       privacyPolicyAccepted &&
@@ -137,8 +138,29 @@ class AppState extends ChangeNotifier {
   }
 
   void setTab(int i) {
-    if (tab == i) return;
+    if (tab == i && !showingProfile) return;
     tab = i;
+    showingProfile = false;
+    notifyListeners();
+  }
+
+  void openProfile() {
+    if (showingProfile) return;
+    showingProfile = true;
+    notifyListeners();
+  }
+
+  void closeProfile() {
+    if (!showingProfile) return;
+    showingProfile = false;
+    notifyListeners();
+  }
+
+  Future<void> updateProfile({
+    required String fullName,
+    required String? phone,
+  }) async {
+    user = await api.updateProfile(fullName: fullName, phone: phone);
     notifyListeners();
   }
 

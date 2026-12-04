@@ -53,39 +53,40 @@ class _DashboardTabState extends State<DashboardTab> {
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-              child: Row(
-                children: [
-                  GestureDetector(
-                    onTap: widget.onMenu,
-                    child: UserAvatar(user: user, size: 44),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          user.fullName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: C.ink,
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
+              child: InkWell(
+                onTap: context.read<AppState>().openProfile,
+                borderRadius: BorderRadius.circular(14),
+                child: Row(
+                  children: [
+                    UserAvatar(user: user, size: 44),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            user.fullName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: C.ink,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
-                        ),
-                        Text(
-                          user.isDonor ? 'Verified donor' : 'GUEST',
-                          style: const TextStyle(
-                            color: C.muted,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
+                          Text(
+                            user.isDonor ? 'Verified donor' : 'GUEST',
+                            style: const TextStyle(
+                              color: C.muted,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
             Padding(

@@ -283,6 +283,21 @@ class ApiClient {
         return AppUser.fromJson(json);
       });
 
+  Future<AppUser> updateProfile({
+    required String fullName,
+    required String? phone,
+  }) =>
+      _run(() async {
+        final profileId = await _profileId();
+        final normalizedPhone = phone?.trim();
+        await _client.from('profiles').update({
+          'full_name': fullName.trim(),
+          'phone': normalizedPhone == null || normalizedPhone.isEmpty
+              ? null
+              : normalizedPhone,
+        }).eq('id', profileId);
+        return me();
+      });
 
   Future<List<Slot>> availability(String date) => _run(() async {
         final rows = await _client.rpc(

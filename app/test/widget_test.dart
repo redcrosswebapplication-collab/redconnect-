@@ -8,6 +8,7 @@ import 'package:redcross_connect/core/privacy_policy.dart';
 import 'package:redcross_connect/core/utils.dart';
 import 'package:redcross_connect/screens/appointment.dart';
 import 'package:redcross_connect/screens/auth.dart';
+import 'package:redcross_connect/screens/card_select.dart';
 import 'package:redcross_connect/screens/gate.dart';
 import 'package:redcross_connect/screens/privacy_policy.dart';
 import 'package:redcross_connect/screens/shell.dart';
@@ -53,6 +54,68 @@ void main() {
     expect(peso(safeCard.price), '₱1,200');
     expect(silverCard.name, 'Silver');
     expect(peso(silverCard.price), '₱300');
+  });
+
+  test('card tiers show the benefits from the reference', () {
+    CardType card(String code) => CardType(
+          code: code,
+          name: code,
+          price: 0,
+          color: Colors.red,
+          benefits: const [],
+        );
+
+    expect(
+      cardBenefitsFor(card('bronze')),
+      containsAll([
+        '₱300,000 — Accidental death, disability and dismemberment',
+        '₱300,000 — Unprovoked murder and assault',
+        '₱10,000 — Accidental medical reimbursement',
+        '₱5,000 — Accidental burial assistance',
+        '₱200/day — Hospital allowance (maximum of 60 days)',
+        'Free — 1 bag of blood',
+        'Free — 1 ambulance service',
+      ]),
+    );
+    expect(
+      cardBenefitsFor(card('silver')),
+      contains('₱100,000 — Unprovoked murder and assault'),
+    );
+    expect(
+      cardBenefitsFor(card('gold')),
+      contains('₱200,000 — Accidental death, disability and dismemberment'),
+    );
+  });
+
+  testWidgets('membership card artwork includes the tier and validity fields',
+      (tester) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    const type = CardType(
+      code: 'silver',
+      name: 'Silver',
+      price: 300,
+      color: Color(0xFF9EA3AB),
+      benefits: [],
+    );
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: SizedBox(width: 290, child: CardArt(type: type)),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('SILVER'), findsOneWidget);
+    expect(find.text('PHILIPPINE'), findsOneWidget);
+    expect(find.text('VALID THRU:'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('renders the original login screen', (tester) async {

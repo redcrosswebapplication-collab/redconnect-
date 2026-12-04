@@ -13,6 +13,7 @@ import 'dashboard.dart';
 import 'donor_verification.dart';
 import 'my_requests.dart';
 import 'notifications.dart';
+import 'profile.dart';
 
 
 class MainShell extends StatefulWidget {
@@ -40,20 +41,28 @@ class _MainShellState extends State<MainShell> {
     ];
 
     return PopScope(
-      canPop: s.tab == 0,
+      canPop: s.tab == 0 && !s.showingProfile,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) context.read<AppState>().setTab(0);
+        if (!didPop) {
+          if (s.showingProfile) {
+            context.read<AppState>().closeProfile();
+          } else {
+            context.read<AppState>().setTab(0);
+          }
+        }
       },
       child: Scaffold(
         key: _scaffold,
         drawer: const AppDrawer(),
-        body: IndexedStack(
-          index: s.tab,
-          children: [
-            for (var i = 0; i < tabs.length; i++)
-              _visited.contains(i) ? tabs[i] : const SizedBox.shrink()
-          ],
-        ),
+        body: s.showingProfile
+            ? const ProfileScreen()
+            : IndexedStack(
+                index: s.tab,
+                children: [
+                  for (var i = 0; i < tabs.length; i++)
+                    _visited.contains(i) ? tabs[i] : const SizedBox.shrink()
+                ],
+              ),
         bottomNavigationBar: AppBottomNav(index: s.tab, onTap: s.setTab),
       ),
     );
@@ -191,30 +200,36 @@ class AppDrawer extends StatelessWidget {
                   onPressed: close,
                   icon:
                       const Icon(Icons.close_rounded, color: Colors.white70))),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 22),
-            child: Row(children: [
-              _Avatar(user: user, size: 72),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(user.fullName,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 18,
-                              fontWeight: FontWeight.w800)),
-                      const Text('WELCOME',
-                          style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 18,
-                              fontWeight: FontWeight.w800)),
-                    ]),
-              ),
-            ]),
+          InkWell(
+            onTap: () {
+              close();
+              context.read<AppState>().openProfile();
+            },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 22),
+              child: Row(children: [
+                _Avatar(user: user, size: 72),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(user.fullName,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 18,
+                                fontWeight: FontWeight.w800)),
+                        const Text('WELCOME',
+                            style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 18,
+                                fontWeight: FontWeight.w800)),
+                      ]),
+                ),
+              ]),
+            ),
           ),
           const SizedBox(height: 26),
           Expanded(
