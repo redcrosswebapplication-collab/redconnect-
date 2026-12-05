@@ -171,7 +171,7 @@ class _CardFormScreenState extends State<CardFormScreen> with FormErrors {
                                         DropdownButtonFormField<String>(
 
 
-                                          value: _code,
+                                          initialValue: _code,
                                           isExpanded: true,
                                           icon: const Icon(Icons
                                               .keyboard_arrow_down_rounded),

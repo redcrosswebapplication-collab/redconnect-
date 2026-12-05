@@ -56,9 +56,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFF4F5F9),
       appBar: AppBar(
-        backgroundColor: const Color(0xFFDC3046),
+        backgroundColor: const Color.fromARGB(255, 200, 15, 40),
         foregroundColor: Colors.white,
-        title: const Text('My Profile'),
+        title: const Text('MY PROFILE'),
         leading: IconButton(
           tooltip: 'Back',
           onPressed: context.read<AppState>().closeProfile,
@@ -69,7 +69,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         padding: const EdgeInsets.fromLTRB(18, 18, 18, 28),
         children: [
           const Text(
-            'My Profile',
+            'MY PROFILE',
             style: TextStyle(
               color: C.ink,
               fontSize: 22,
@@ -217,7 +217,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   const Padding(
                     padding: EdgeInsets.only(top: 10),
                     child: Text(
-                      'Changes also appear on your RedDrop website account.',
+                      'Changes also appear on your RedCross Connect+ website account.',
                       style: TextStyle(color: C.muted, fontSize: 12),
                     ),
                   ),
