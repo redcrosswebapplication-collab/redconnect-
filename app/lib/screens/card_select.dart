@@ -499,7 +499,7 @@ class CardArt extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(width: 8),
-                              const RedCrossSeal(size: 62),
+                              const PhilippineRedCrossSeal(size: 62),
                             ],
                           ),
                         ),

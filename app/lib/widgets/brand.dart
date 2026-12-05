@@ -27,7 +27,26 @@ class RedCrossSeal extends StatelessWidget {
         child: SizedBox.square(
           dimension: size,
           child: Image.asset(
-            'assets/images/red_cross_seal.png',
+            'assets/images/red_cross_profile_logo.png',
+            fit: BoxFit.contain,
+            filterQuality: FilterQuality.high,
+          ),
+        ),
+      );
+}
+
+class PhilippineRedCrossSeal extends StatelessWidget {
+  final double size;
+  const PhilippineRedCrossSeal({super.key, required this.size});
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        label: 'Philippine Red Cross seal',
+        image: true,
+        child: SizedBox.square(
+          dimension: size,
+          child: Image.asset(
+            'assets/images/philippine_red_cross_seal.png',
             fit: BoxFit.contain,
             filterQuality: FilterQuality.high,
           ),

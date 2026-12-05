@@ -116,7 +116,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('SILVER'), findsOneWidget);
-    expect(find.byType(RedCrossSeal), findsOneWidget);
+    expect(find.byType(PhilippineRedCrossSeal), findsOneWidget);
     expect(find.text('VALID THRU:'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -139,11 +139,14 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  test('packages the supplied Red Cross seal', () async {
-    final image = await rootBundle.load(
-      'assets/images/red_cross_seal.png',
-    );
-    expect(image.lengthInBytes, greaterThan(0));
+  test('packages the card and profile Red Cross logos', () async {
+    for (final asset in [
+      'assets/images/philippine_red_cross_seal.png',
+      'assets/images/red_cross_profile_logo.png',
+    ]) {
+      final image = await rootBundle.load(asset);
+      expect(image.lengthInBytes, greaterThan(0));
+    }
   });
 
   testWidgets('renders the original login screen', (tester) async {
@@ -249,7 +252,7 @@ void main() {
     expect(sealImage.image, isA<AssetImage>());
     expect(
       (sealImage.image as AssetImage).assetName,
-      'assets/images/red_cross_seal.png',
+      'assets/images/red_cross_profile_logo.png',
     );
 
     const photoUser = AppUser(
